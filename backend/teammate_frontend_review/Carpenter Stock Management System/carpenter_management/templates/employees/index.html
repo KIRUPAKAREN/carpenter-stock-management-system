@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Employees | Carpenter Management System{% endblock %}
+{% block navbar_title %}Employees{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Employees" subtitle="Keep your workshop team easy to find." %}
+
+<div class="alert alert-warning d-flex align-items-start gap-2" role="note">
+    <i class="bi bi-info-circle-fill mt-1"></i>
+    <div><strong>Employee records are not connected.</strong> The team forms are ready to review, but cannot save until an employee backend is provided.</div>
+</div>
+
+<section class="cms-card overflow-hidden" aria-labelledby="employee-list-heading">
+    <div class="p-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h2 id="employee-list-heading" class="h6 fw-bold mb-1">Team directory</h2>
+            <p class="small text-muted mb-0">No sample records are displayed.</p>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="search" class="form-control" placeholder="Search name, role or phone"
+                       aria-label="Search employees" data-table-search="employeesTable">
+            </div>
+            <button type="button" class="btn btn-cms-primary btn-touch flex-shrink-0"
+                    data-record-create data-record-target="employeeFormModal"
+                    data-record-label="Employee"
+                    data-bs-toggle="modal" data-bs-target="#employeeFormModal">
+                <i class="bi bi-person-plus"></i><span>Add Employee</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover cms-table mb-0" id="employeesTable">
+            <thead>
+                <tr><th scope="col">Employee</th><th scope="col">Role</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                {% for employee in employees %}
+                <tr data-searchable>
+                    <td class="fw-semibold">{{ employee.name }}</td>
+                    <td>{{ employee.role|default:employee.job_title|default:"—" }}</td>
+                    <td>{{ employee.phone_number|default:"—" }}</td>
+                    <td class="text-break">{{ employee.email|default:"—" }}</td>
+                    <td class="text-nowrap directory-actions">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-record-view data-record-target="employeeDetailsModal"
+                                data-record-name="{{ employee.name }}"
+                                data-record-role="{{ employee.role|default:employee.job_title }}"
+                                data-record-phone="{{ employee.phone_number }}"
+                                data-record-email="{{ employee.email }}"
+                                data-record-notes="{{ employee.notes }}"
+                                data-bs-toggle="modal" data-bs-target="#employeeDetailsModal">
+                            <i class="bi bi-eye"></i><span class="visually-hidden">View details for {{ employee.name }}</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-record-edit data-record-target="employeeFormModal"
+                                data-record-label="Employee"
+                                data-record-id="{{ employee.id }}"
+                                data-record-name="{{ employee.name }}"
+                                data-record-role="{{ employee.role|default:employee.job_title }}"
+                                data-record-phone="{{ employee.phone_number }}"
+                                data-record-email="{{ employee.email }}"
+                                data-record-notes="{{ employee.notes }}"
+                                data-bs-toggle="modal" data-bs-target="#employeeFormModal">
+                            <i class="bi bi-pencil"></i><span class="visually-hidden">Edit {{ employee.name }}</span>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr data-directory-empty>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-person-workspace fs-2 d-block mb-2"></i>
+                        No employee records are available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr data-search-empty hidden><td colspan="5" class="text-center py-4 text-muted">No employees match your search.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal fade" id="employeeFormModal" tabindex="-1" aria-labelledby="employeeFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form method="post" data-record-form novalidate>
+                {% csrf_token %}
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5 fw-bold" id="employeeFormTitle" data-record-form-title>Add Employee</h2>
+                        <p class="small text-muted mb-0">Form preview; saving is not connected.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" data-record-field="id">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="employee-name" class="form-label cms-form-label">Employee name <span class="text-danger">*</span></label>
+                            <input id="employee-name" class="form-control" name="name" data-record-field="name" required maxlength="150" autocomplete="name">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="employee-role" class="form-label cms-form-label">Role or skill</label>
+                            <input id="employee-role" class="form-control" name="role" data-record-field="role" maxlength="100" placeholder="e.g. Carpenter">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="employee-phone" class="form-label cms-form-label">Phone number</label>
+                            <input id="employee-phone" class="form-control" name="phone_number" data-record-field="phone" type="tel" maxlength="16" autocomplete="tel">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="employee-email" class="form-label cms-form-label">Email address</label>
+                            <input id="employee-email" class="form-control" name="email" data-record-field="email" type="email" maxlength="254" autocomplete="email">
+                        </div>
+                        <div class="col-12">
+                            <label for="employee-notes" class="form-label cms-form-label">Notes</label>
+                            <textarea id="employee-notes" class="form-control" name="notes" data-record-field="notes" rows="2" maxlength="500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer flex-column flex-sm-row align-items-stretch align-items-sm-center">
+                    <span id="employeeSaveStatus" class="small text-muted me-sm-auto">A backend save endpoint is required to store employee records.</span>
+                    <button type="button" class="btn btn-outline-secondary btn-touch" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-cms-primary btn-touch" disabled aria-describedby="employeeSaveStatus">
+                        <i class="bi bi-check-lg"></i><span>Save unavailable</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="employeeDetailsModal" tabindex="-1" aria-labelledby="employeeDetailsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="employeeDetailsTitle">Employee details</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-4 text-muted">Name</dt><dd class="col-8" data-record-detail="name"></dd>
+                    <dt class="col-4 text-muted">Role</dt><dd class="col-8" data-record-detail="role"></dd>
+                    <dt class="col-4 text-muted">Phone</dt><dd class="col-8" data-record-detail="phone"></dd>
+                    <dt class="col-4 text-muted">Email</dt><dd class="col-8 text-break" data-record-detail="email"></dd>
+                    <dt class="col-4 text-muted">Notes</dt><dd class="col-8" data-record-detail="notes"></dd>
+                </dl>
+                <p class="small text-muted border-top pt-3 mb-0">Details display when employee records are supplied by the backend.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

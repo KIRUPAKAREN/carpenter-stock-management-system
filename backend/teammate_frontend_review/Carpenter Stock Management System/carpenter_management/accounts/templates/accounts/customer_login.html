@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Login | Carpenter Management System{% endblock %}
+{% block navbar_title %}Customer Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        {% include "components/page_header.html" with title="Customer Login" subtitle="Sign in to view your customer portal." %}
+
+        <div class="cms-card p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-person-check fs-4" style="color: var(--cms-primary);"></i>
+                <h2 class="h5 fw-bold mb-0">Customer Credentials</h2>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% include "components/form_field.html" with field=field %}
+                {% endfor %}
+
+                <div class="d-grid gap-2 pt-2">
+                    {% include "components/button.html" with label="Sign In as Customer" btn_type="submit" icon="bi-box-arrow-in-right" variant="cms-primary" %}
+                </div>
+            </form>
+        </div>
+
+        <div class="text-center mt-3">
+            <span class="text-muted">New customer?</span>
+            <a href="{% url 'accounts:customer_register' %}" class="fw-semibold ms-1">Create an account</a>
+            <span class="mx-2 text-muted">&bull;</span>
+            <a href="{% url 'accounts:owner_login' %}" class="fw-semibold">Owner Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

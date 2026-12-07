@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Quotations | Carpenter Management System{% endblock %}
+{% block navbar_title %}Quotations{% endblock %}
+
+{% block content %}
+{% include "components/document_builder.html" with document_label="Quotation" document_heading="Quotations" document_subtitle="Prepare work estimates, recalculate totals on the server, and convert accepted quotations into invoices." document_icon="bi-file-earmark-text" %}
+{% endblock %}

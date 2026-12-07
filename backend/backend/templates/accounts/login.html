@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Sign in | Carpenter Shop{% endblock %}
+{% block body %}
+<main class="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-4">
+  <div class="portal-wrapper w-100">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-5 col-xl-4">
+        <div class="text-center mb-4">
+          <img src="/static/images/logo.svg" alt="Carpenter Shop" width="64" height="64" class="mb-3">
+          <p class="text-uppercase small fw-bold mb-1 text-warning-emphasis">Workshop access</p>
+          <h1 class="h3 fw-bold">Carpenter Shop</h1>
+          <p class="text-muted">Sign in to inventory, billing and customer records.</p>
+        </div>
+        <section class="cms-card p-4">
+          <form id="login-form" novalidate>
+            <div class="mb-3">
+              <label class="form-label cms-form-label" for="login-email">Email</label>
+              <input class="form-control" id="login-email" type="email" name="email" required autocomplete="email">
+            </div>
+            <div class="mb-3">
+              <label class="form-label cms-form-label" for="login-password">Password</label>
+              <input class="form-control" id="login-password" type="password" name="password" required autocomplete="current-password">
+            </div>
+            <p id="auth-error" class="text-danger small" role="alert"></p>
+            <button class="btn btn-cms-primary btn-touch w-100" type="submit">
+              <i class="bi bi-box-arrow-in-right"></i><span>Sign in</span>
+            </button>
+          </form>
+        </section>
+        <div class="text-center mt-3 small">
+          <a href="/register/">Register a shop</a>
+          <span class="mx-2 text-muted">&bull;</span>
+          <a href="/customer/register/">Customer registration</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/login.js"></script>{% endblock %}

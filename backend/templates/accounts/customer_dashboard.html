@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard | Carpenter Management System{% endblock %}
+{% block navbar_title %}Customer Portal{% endblock %}
+
+{% block content %}
+{% url 'accounts:profile' as profile_url %}
+{% include "components/page_header.html" with title="Hello, "|add:user_profile.full_name subtitle="Your account details and workshop documents." %}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-4">
+        <section class="cms-card p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-person"></i></span>
+                <div><h2 class="h5 fw-bold mb-1">Your account</h2><p class="text-muted mb-0">{{ request.user.shop.name }}</p></div>
+            </div>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted">Name</dt><dd class="col-sm-8">{{ user_profile.full_name }}</dd>
+                <dt class="col-sm-4 text-muted">Email</dt><dd class="col-sm-8 text-break">{{ request.user.email }}</dd>
+                <dt class="col-sm-4 text-muted">Phone</dt><dd class="col-sm-8">{{ user_profile.phone_number }}</dd>
+            </dl>
+            <a href="{{ profile_url }}" class="btn btn-outline-secondary btn-touch mt-3"><i class="bi bi-person-circle"></i><span>View Profile</span></a>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <section class="cms-card p-4 h-100" aria-labelledby="customer-documents-title">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-file-earmark-text"></i></span>
+                <div><h2 id="customer-documents-title" class="h5 fw-bold mb-1">Documents from your workshop</h2><p class="text-muted mb-0">Your quotations and invoices</p></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                    <div class="document-status-card p-3 h-100">
+                        <div class="small fw-semibold"><i class="bi bi-file-earmark-text me-1"></i>Quotations ({{ quotations|length }})</div>
+                        <div class="small text-muted mt-1">Estimates prepared for your work</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="document-status-card p-3 h-100">
+                        <div class="small fw-semibold"><i class="bi bi-receipt me-1"></i>Invoices ({{ invoices|length }})</div>
+                        <div class="small text-muted mt-1">Bills &amp; downloadable PDFs</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom"><h2 class="h6 fw-bold mb-0">My Quotations</h2></div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Quotation #</th><th>Date</th><th class="text-end">Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for q in quotations %}
+                        <tr>
+                            <td class="fw-semibold">{{ q.quotation_number }}</td>
+                            <td>{{ q.quotation_date|date:"d M Y" }}</td>
+                            <td class="text-end">₹{{ q.total_amount }}</td>
+                            <td><span class="badge text-bg-secondary">{{ q.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No quotations found for your account.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom"><h2 class="h6 fw-bold mb-0">My Invoices</h2></div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Invoice #</th><th>Date</th><th class="text-end">Total</th><th>Status</th><th>PDF</th></tr></thead>
+                    <tbody>
+                        {% for inv in invoices %}
+                        <tr>
+                            <td class="fw-semibold">{{ inv.invoice_number }}</td>
+                            <td>{{ inv.invoice_date|default:inv.issued_at|date:"d M Y" }}</td>
+                            <td class="text-end">₹{{ inv.total_amount }}</td>
+                            <td><span class="badge text-bg-info">{{ inv.get_payment_status_display }}</span></td>
+                            <td>
+                                <a href="{% url 'invoices:pdf' inv.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-file-earmark-pdf"></i><span>PDF</span>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No invoices found for your account.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="cms-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Submit a Return Request</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label cms-form-label" for="return-invoice">Related Invoice (optional)</label>
+                    <select class="form-select" id="return-invoice" name="invoice_id">
+                        <option value="">General return request</option>
+                        {% for inv in invoices %}
+                        <option value="{{ inv.id }}">{{ inv.invoice_number }} (₹{{ inv.total_amount }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label cms-form-label" for="return-reason">Reason <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="return-reason" name="reason" rows="2" required placeholder="Describe the issue or return request"></textarea>
+                </div>
+                <button type="submit" class="btn btn-cms-primary btn-touch">
+                    <i class="bi bi-send"></i><span>Submit Return Request</span>
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="cms-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Recent Return Requests &amp; Notifications</h2>
+            {% if return_requests %}
+            <ul class="list-group list-group-flush mb-3">
+                {% for rr in return_requests %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                    <span>{{ rr.reason }}</span>
+                    <span class="badge text-bg-secondary">{{ rr.get_status_display }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="small text-muted">No return requests submitted.</p>
+            {% endif %}
+
+            {% if notifications %}
+            <div class="border-top pt-3">
+                <div class="small fw-semibold mb-2">Invoice Notifications</div>
+                {% for n in notifications %}
+                <div class="small text-muted mb-1">{{ n.channel|upper }}: {{ n.message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

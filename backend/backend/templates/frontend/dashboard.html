@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Workshop Dashboard | Carpenter Shop{% endblock %}
+{% block body %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 mb-1">Workshop Dashboard</h1><p class="text-muted mb-0">{{ request.user.shop.name }}</p></div><a class="btn btn-outline-secondary" href="/logout/">Sign out</a></div>
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="cms-card p-3"><span class="text-muted small">Customers</span><strong class="d-block h3">{{ customer_count }}</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="cms-card p-3"><span class="text-muted small">Employees</span><strong class="d-block h3">{{ employee_count }}</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="cms-card p-3"><span class="text-muted small">Quotations</span><strong class="d-block h3">{{ quotation_count }}</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="cms-card p-3"><span class="text-muted small">Invoices</span><strong class="d-block h3">{{ invoice_count }}</strong></div></div>
+  </div>
+  <div class="row g-4 mt-2">
+    <div class="col-lg-6"><section class="cms-card p-3"><h2 class="h6">Recent quotations</h2>{% for item in recent_quotations %}<div class="border-bottom py-2"><strong>{{ item.quotation_number }}</strong> - {{ item.customer.name }} - {{ item.total_amount }}</div>{% empty %}<p class="text-muted mb-0">No quotations yet.</p>{% endfor %}</section></div>
+    <div class="col-lg-6"><section class="cms-card p-3"><h2 class="h6">Recent invoices</h2>{% for item in recent_invoices %}<div class="border-bottom py-2"><strong>{{ item.invoice_number }}</strong> - {{ item.display_customer }} - {{ item.display_total }}</div>{% empty %}<p class="text-muted mb-0">No invoices yet.</p>{% endfor %}</section></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 mt-4"><a class="btn btn-cms-primary" href="/customers/">Customers</a><a class="btn btn-cms-primary" href="/employees/">Employees</a><a class="btn btn-cms-primary" href="/sales/">Quotations</a><a class="btn btn-cms-primary" href="/invoices/">Invoices</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | Carpenter Management System{% endblock %}
+{% block navbar_title %}Account Profile{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="My Account" subtitle="Your registered account details." %}
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="cms-card p-4">
+            <h2 class="h5 fw-bold mb-3">Profile Summary</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted">Role</dt>
+                <dd class="col-sm-8">
+                    <span class="badge text-bg-dark">{{ user_profile.get_role_display|default:"User" }}</span>
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Full Name</dt>
+                <dd class="col-sm-8">{{ user_profile.full_name|default:request.user.username }}</dd>
+
+                <dt class="col-sm-4 text-muted">Email Address</dt>
+                <dd class="col-sm-8">{{ request.user.email }}</dd>
+
+                <dt class="col-sm-4 text-muted">Phone Number</dt>
+                <dd class="col-sm-8">{{ user_profile.phone_number|default:"-" }}</dd>
+
+                {% if owner_profile %}
+                <dt class="col-sm-4 text-muted">Shop Name</dt>
+                <dd class="col-sm-8">{{ owner_profile.shop_name }}</dd>
+
+                <dt class="col-sm-4 text-muted">GST Number</dt>
+                <dd class="col-sm-8">{{ owner_profile.gst_number }}</dd>
+
+                <dt class="col-sm-4 text-muted">Shop Address</dt>
+                <dd class="col-sm-8">{{ owner_profile.shop_address|default:"-" }}</dd>
+                {% endif %}
+            </dl>
+
+            <hr class="my-4">
+            <div class="d-flex flex-wrap gap-2">
+                {% if user_profile.is_owner %}
+                    {% url 'accounts:owner_dashboard' as dash_url %}
+                    {% include "components/button.html" with label="Back to Owner Dashboard" url=dash_url icon="bi-speedometer2" variant="cms-primary" %}
+                {% elif user_profile.is_customer %}
+                    {% url 'accounts:customer_dashboard' as dash_url %}
+                    {% include "components/button.html" with label="Back to Customer Dashboard" url=dash_url icon="bi-house-door" variant="cms-primary" %}
+                {% endif %}
+
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    {% include "components/button.html" with label="Logout" btn_type="submit" icon="bi-box-arrow-right" variant="outline-danger" %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

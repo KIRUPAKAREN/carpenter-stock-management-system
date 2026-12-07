@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Registration | Carpenter Management System{% endblock %}
+{% block navbar_title %}Customer Registration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7 col-xl-6">
+        {% include "components/page_header.html" with title="Create Customer Account" subtitle="Create an account to keep your customer contact details in one place." %}
+
+        {% url 'accounts:index' as portal_url %}
+        {% include "components/form_card.html" with form=form form_title="Customer Details" submit_label="Create Customer Account" cancel_url=portal_url %}
+
+        <div class="text-center mt-3">
+            <span class="text-muted">Already have a customer account?</span>
+            <a href="{% url 'accounts:customer_login' %}" class="fw-semibold ms-1">Sign in as Customer</a>
+            <span class="mx-2 text-muted">&bull;</span>
+            <a href="{% url 'accounts:owner_register' %}" class="fw-semibold">Register a Shop</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

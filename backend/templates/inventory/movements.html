@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Movement Register | Carpenter Management System{% endblock %}
+{% block navbar_title %}Stock Movement Register{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Digital Stock Movement Register</h1>
+        <p class="text-muted mb-0">Immutable audit ledger of every Stock In, Stock Out, Production, and Sale deduction.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="?search={{ search }}&category={{ category_filter }}&type={{ movement_filter }}&date_from={{ date_from }}&date_to={{ date_to }}&export=csv"
+           class="btn btn-outline-success btn-touch">
+            <i class="bi bi-download"></i><span>Export CSV</span>
+        </a>
+        <a href="{% url 'inventory:stock_in' %}" class="btn btn-cms-primary btn-touch">
+            <i class="bi bi-box-arrow-in-down"></i><span>Stock In</span>
+        </a>
+    </div>
+</div>
+
+<section class="cms-card overflow-hidden">
+    <div class="p-3 border-bottom">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold mb-1" for="mv-search">Search product, code or ref</label>
+                <input id="mv-search" type="search" name="search" value="{{ search }}" class="form-control" placeholder="Product, SKU, STK-...">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="mv-cat">Category</label>
+                <select id="mv-cat" name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {% if category_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="mv-type">Movement Type</label>
+                <select id="mv-type" name="type" class="form-select">
+                    <option value="all" {% if movement_filter == 'all' %}selected{% endif %}>All Movements</option>
+                    <option value="stock_in" {% if movement_filter == 'stock_in' %}selected{% endif %}>Stock In</option>
+                    <option value="stock_out" {% if movement_filter == 'stock_out' %}selected{% endif %}>Stock Out</option>
+                    <option value="production" {% if movement_filter == 'production' %}selected{% endif %}>Production</option>
+                    <option value="sales" {% if movement_filter == 'sales' %}selected{% endif %}>Sales</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="mv-from">From</label>
+                <input id="mv-from" type="date" name="date_from" value="{{ date_from }}" class="form-control">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="mv-to">To</label>
+                <input id="mv-to" type="date" name="date_to" value="{{ date_to }}" class="form-control">
+            </div>
+            <div class="col-12 col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-cms-primary w-100">Go</button>
+                {% if search or category_filter or movement_filter != 'all' or date_from or date_to %}
+                <a href="{% url 'inventory:movements' %}" class="btn btn-outline-secondary" title="Reset filters"><i class="bi bi-x-lg"></i></a>
+                {% endif %}
+            </div>
+        </form>
+        <div class="small text-muted mt-2">Showing {{ movements|length }} of {{ page_obj.paginator.count }} immutable stock movement{{ page_obj.paginator.count|pluralize }}.</div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover cms-table mb-0">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Date &amp; Time</th>
+                    <th>Product / Material</th>
+                    <th>Code</th>
+                    <th>Type</th>
+                    <th class="text-end">Added</th>
+                    <th class="text-end">Removed</th>
+                    <th class="text-end">Prev Bal</th>
+                    <th class="text-end">New Bal</th>
+                    <th>Reference</th>
+                    <th>Supplier / Customer</th>
+                    <th>Reason</th>
+                    <th>User</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in movements %}
+                <tr>
+                    <td class="fw-semibold small"><code>{{ m.movement_code }}</code></td>
+                    <td class="small text-nowrap">{{ m.transaction_date|date:"d M Y" }}<div class="text-muted">{{ m.created_at|date:"H:i" }}</div></td>
+                    <td class="fw-semibold">{{ m.product.name }}</td>
+                    <td><code>{{ m.product.sku }}</code></td>
+                    <td>
+                        <span class="badge {% if m.direction == 'in' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                            {{ m.get_movement_type_display }}
+                        </span>
+                    </td>
+                    <td class="text-end text-success fw-semibold">{% if m.quantity_added > 0 %}+{{ m.quantity_added }} {{ m.unit }}{% else %}—{% endif %}</td>
+                    <td class="text-end text-danger fw-semibold">{% if m.quantity_removed > 0 %}-{{ m.quantity_removed }} {{ m.unit }}{% else %}—{% endif %}</td>
+                    <td class="text-end">{{ m.previous_balance }}</td>
+                    <td class="text-end fw-bold">{{ m.updated_balance }}</td>
+                    <td class="small">{{ m.reference_number|default:m.supplier_invoice_number|default:"—" }}</td>
+                    <td class="small">{% if m.vendor %}{{ m.vendor.name }}{% elif m.customer %}{{ m.customer.name }}{% else %}—{% endif %}</td>
+                    <td class="small">{{ m.reason|default:"—" }}</td>
+                    <td class="small">{% if m.created_by %}{{ m.created_by.full_name }}{% else %}—{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="13" class="text-center py-5 text-muted">
+                        <i class="bi bi-journal-text fs-2 d-block mb-2"></i>
+                        No stock movements match your filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center">
+        <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <nav aria-label="Movement pagination">
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search }}&category={{ category_filter }}&type={{ movement_filter }}&date_from={{ date_from }}&date_to={{ date_to }}">Previous</a></li>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search }}&category={{ category_filter }}&type={{ movement_filter }}&date_from={{ date_from }}&date_to={{ date_to }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

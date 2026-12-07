@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Register shop | Carpenter Shop{% endblock %}
+{% block body %}
+<main class="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-4">
+  <div class="portal-wrapper w-100">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-7 col-xl-6">
+        <div class="text-center mb-4"><p class="text-uppercase small fw-bold mb-1 text-warning-emphasis">Create workspace</p><h1 class="h3 fw-bold">Register shop</h1></div>
+        <section class="cms-card p-4">
+          <form id="register-form" class="row g-3" novalidate>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="shop-name">Shop name</label><input class="form-control" id="shop-name" name="shop_name" required></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="shop-code">Shop code</label><input class="form-control" id="shop-code" name="shop_code" required pattern="[-a-zA-Z0-9]+"></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="owner-name">Owner name</label><input class="form-control" id="owner-name" name="full_name" required></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="shop-phone">Shop phone</label><input class="form-control" id="shop-phone" name="shop_phone" required></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="register-email">Email</label><input class="form-control" id="register-email" type="email" name="email" required></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="register-password">Password</label><input class="form-control" id="register-password" type="password" name="password" minlength="8" required></div>
+            <div class="col-12"><p id="auth-error" class="text-danger small" role="alert"></p><button class="btn btn-cms-primary btn-touch w-100" type="submit"><i class="bi bi-shop"></i><span>Create shop</span></button></div>
+          </form>
+        </section>
+        <p class="text-center mt-3 small"><a href="/login/">Already registered? Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/register.js"></script>{% endblock %}

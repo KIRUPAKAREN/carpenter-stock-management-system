@@ -1,0 +1,25 @@
+# Python & Virtual Environments
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Secrets & Local Backups
+.env
+.env.*
+!.env.example
+backups/
+*.dump
+
+# Django Runtime Artifacts
+*.log
+db.sqlite3
+staticfiles/
+media/
+
+# OS & IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

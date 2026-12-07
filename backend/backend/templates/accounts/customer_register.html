@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Customer registration | Carpenter Shop{% endblock %}
+{% block body %}
+<main class="container-fluid min-vh-100 d-flex align-items-center justify-content-center py-4">
+  <div class="portal-wrapper w-100">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-7 col-xl-6">
+        <div class="text-center mb-4"><p class="text-uppercase small fw-bold mb-1 text-warning-emphasis">Customer account</p><h1 class="h3 fw-bold">Join a shop</h1></div>
+        <section class="cms-card p-4">
+          <form id="customer-register-form" class="row g-3" novalidate>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="customer-shop-code">Shop code</label><input class="form-control" id="customer-shop-code" name="shop_code" required pattern="[-a-zA-Z0-9]+" placeholder="Ask the shop owner"></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="customer-full-name">Full name</label><input class="form-control" id="customer-full-name" name="full_name" required></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="customer-phone">Mobile number</label><input class="form-control" id="customer-phone" name="phone" required></div>
+            <div class="col-md-6"><label class="form-label cms-form-label" for="customer-email">Email</label><input class="form-control" id="customer-email" type="email" name="email" required></div>
+            <div class="col-12"><label class="form-label cms-form-label" for="customer-address">Address</label><textarea class="form-control" id="customer-address" name="address" rows="3"></textarea></div>
+            <div class="col-12"><label class="form-label cms-form-label" for="customer-password">Password</label><input class="form-control" id="customer-password" type="password" name="password" minlength="8" required></div>
+            <div class="col-12"><p id="auth-error" class="text-danger small" role="alert"></p><button class="btn btn-cms-primary btn-touch w-100" type="submit"><i class="bi bi-person-plus"></i><span>Create customer account</span></button></div>
+          </form>
+        </section>
+        <p class="text-center mt-3 small"><a href="/login/">Already registered? Sign in</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/js/customer-register.js"></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% load static %}
+<!-- Desktop Sidebar -->
+<aside class="app-sidebar d-none d-lg-flex">
+    <a href="{% url 'dashboard' %}" class="sidebar-brand">
+        <img src="{% static 'images/logo.svg' %}" alt="Logo" width="34" height="34">
+        <span>Carpenter Shop</span>
+    </a>
+    <div class="flex-grow-1 overflow-y-auto py-2">
+        {% include "components/sidebar_links.html" %}
+    </div>
+</aside>
+
+<!-- Mobile / Tablet Offcanvas Sidebar -->
+<div class="offcanvas offcanvas-start offcanvas-sidebar d-lg-none" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+        <a href="{% url 'dashboard' %}" class="d-flex align-items-center gap-2 text-white text-decoration-none fw-bold fs-5" id="mobileSidebarLabel">
+            <img src="{% static 'images/logo.svg' %}" alt="Logo" width="32" height="32">
+            <span>Carpenter Shop</span>
+        </a>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body px-0 py-2">
+        {% include "components/sidebar_links.html" %}
+    </div>
+</div>

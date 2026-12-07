@@ -1,0 +1,21 @@
+<div class="cms-card stat-card p-3 h-100">
+    <div class="d-flex align-items-start justify-content-between gap-3">
+        <div>
+            <div class="text-muted small fw-semibold text-uppercase">{{ title }}</div>
+            <div class="fs-2 fw-bold mt-1">{{ value }}</div>
+            {% if subtitle %}
+            <div class="small text-muted mt-1">{{ subtitle }}</div>
+            {% endif %}
+        </div>
+        <div class="stat-icon {{ icon_bg|default:'bg-warning-subtle text-warning-emphasis' }}">
+            <i class="bi {{ icon|default:'bi-box-seam' }}"></i>
+        </div>
+    </div>
+    {% if link_url %}
+    <div class="mt-3 pt-2 border-top">
+        <a href="{{ link_url }}" class="text-decoration-none fw-semibold small" style="color: var(--cms-primary);">
+            {{ link_label|default:"View details" }} <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</div>

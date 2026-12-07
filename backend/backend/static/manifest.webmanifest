@@ -1,0 +1,14 @@
+{
+  "name": "Carpenter Shop Management",
+  "short_name": "Carpenter Shop",
+  "description": "Inventory, sales, quotations, invoices and customer management for carpenter shops.",
+  "start_url": "/login/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#315a48",
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

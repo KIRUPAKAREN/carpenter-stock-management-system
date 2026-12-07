@@ -1,0 +1,11 @@
+{% if url %}
+<a href="{{ url }}" class="btn btn-{{ variant|default:'cms-primary' }} btn-touch {{ extra_class|default:'' }}">
+    {% if icon %}<i class="bi {{ icon }}"></i>{% endif %}
+    <span>{{ label }}</span>
+</a>
+{% else %}
+<button type="{{ btn_type|default:'button' }}" class="btn btn-{{ variant|default:'cms-primary' }} btn-touch {{ extra_class|default:'' }}">
+    {% if icon %}<i class="bi {{ icon }}"></i>{% endif %}
+    <span>{{ label }}</span>
+</button>
+{% endif %}

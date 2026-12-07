@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Carpenter Management Logo">
+  <rect width="64" height="64" rx="14" fill="#8b5a2b"/>
+  <path d="M16 48V16h32v8H24v24h-8z" fill="#fdfbf7"/>
+  <path d="M32 32h16v8H38v8h-6V32z" fill="#e0a96d"/>
+</svg>

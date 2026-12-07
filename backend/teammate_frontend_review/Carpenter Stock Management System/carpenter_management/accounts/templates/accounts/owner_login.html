@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Owner Login | Carpenter Management System{% endblock %}
+{% block navbar_title %}Shop Owner Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        {% include "components/page_header.html" with title="Shop Owner Login" subtitle="Sign in to access your workshop dashboard." %}
+
+        <div class="cms-card p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <i class="bi bi-shop fs-4" style="color: var(--cms-primary);"></i>
+                <h2 class="h5 fw-bold mb-0">Owner Credentials</h2>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% include "components/form_field.html" with field=field %}
+                {% endfor %}
+
+                <div class="d-grid gap-2 pt-2">
+                    {% include "components/button.html" with label="Sign In as Owner" btn_type="submit" icon="bi-box-arrow-in-right" variant="cms-primary" %}
+                </div>
+            </form>
+        </div>
+
+        <div class="text-center mt-3">
+            <span class="text-muted">New shop owner?</span>
+            <a href="{% url 'accounts:owner_register' %}" class="fw-semibold ms-1">Register your shop</a>
+            <span class="mx-2 text-muted">&bull;</span>
+            <a href="{% url 'accounts:customer_login' %}" class="fw-semibold">Customer Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

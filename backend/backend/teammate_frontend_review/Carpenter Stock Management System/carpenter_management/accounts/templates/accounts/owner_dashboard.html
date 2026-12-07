@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Workshop Dashboard | {{ owner_profile.shop_name }}{% endblock %}
+{% block navbar_title %}Workshop Dashboard{% endblock %}
+
+{% block content %}
+{% url 'shop:index' as shop_url %}
+{% include "components/page_header.html" with title="Welcome, "|add:user_profile.full_name subtitle="Your workshop at a glance." action_url=shop_url action_label="Edit Shop Profile" action_icon="bi-pencil" %}
+
+<section class="cms-card p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-auto">
+            <div class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-shop"></i></div>
+        </div>
+        <div class="col">
+            <div class="small text-muted text-uppercase fw-semibold">Your shop</div>
+            <h2 class="h4 fw-bold mb-1">{{ owner_profile.shop_name }}</h2>
+            <p class="text-muted mb-0">{{ owner_profile.shop_address|default:"Add your shop address in Shop Profile." }}</p>
+        </div>
+        <div class="col-12 col-md-auto">
+            <div class="small text-muted">Contact</div>
+            <div class="fw-semibold">{{ user_profile.phone_number }}</div>
+            <div class="small text-muted mt-2">GSTIN: {{ owner_profile.gst_number }}</div>
+        </div>
+    </div>
+</section>
+
+<h2 class="h5 fw-bold mb-3">Workshop tools</h2>
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-xl-3">
+        <a href="{% url 'customers:index' %}" class="cms-card module-link-card d-flex align-items-center gap-3 p-3 h-100">
+            <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people"></i></span>
+            <span><strong class="d-block">Customers</strong><small class="text-muted">Records need backend connection</small></span>
+            <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <a href="{% url 'employees:index' %}" class="cms-card module-link-card d-flex align-items-center gap-3 p-3 h-100">
+            <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-person-workspace"></i></span>
+            <span><strong class="d-block">Employees</strong><small class="text-muted">Records need backend connection</small></span>
+            <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <a href="{% url 'sales:index' %}" class="cms-card module-link-card d-flex align-items-center gap-3 p-3 h-100">
+            <span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-file-earmark-text"></i></span>
+            <span><strong class="d-block">Quotations</strong><small class="text-muted">Browser draft and print preview</small></span>
+            <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <a href="{% url 'invoices:index' %}" class="cms-card module-link-card d-flex align-items-center gap-3 p-3 h-100">
+            <span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-receipt"></i></span>
+            <span><strong class="d-block">Invoices</strong><small class="text-muted">Browser draft and print preview</small></span>
+            <i class="bi bi-chevron-right ms-auto text-muted"></i>
+        </a>
+    </div>
+</div>
+
+<div class="alert alert-light border mt-4 mb-0" role="note">
+    <i class="bi bi-info-circle me-2"></i>
+    Customer and employee records need backend integration. Quotations and invoices currently support an in-browser draft and print preview only; nothing is saved.
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Customer portal | Carpenter Shop{% endblock %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar"><p class="brand">Customer portal</p><nav class="nav"><button class="active">My account</button></nav></aside>
+  <main class="main">
+    <header class="topbar"><h1>My account</h1><a href="/logout/">Sign out</a></header>
+    <div class="content">
+      <section class="metrics">
+        <div class="metric"><span>Quotations</span><strong id="quotation-count">-</strong></div>
+        <div class="metric"><span>Invoices</span><strong id="invoice-count">-</strong></div>
+        <div class="metric"><span>Purchases</span><strong id="purchase-count">-</strong></div>
+        <div class="metric"><span>Returns</span><strong id="return-count">-</strong></div>
+      </section>
+      <section class="panel"><div class="panel-head"><h2>Quotations</h2></div><div class="table-wrap"><table><thead><tr><th>Number</th><th>Status</th><th>Total</th></tr></thead><tbody id="quotations"></tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><h2>Invoices</h2></div><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Sale</th><th>Total</th><th>Action</th></tr></thead><tbody id="invoices"></tbody></table></div></section>
+      <section class="panel"><div class="panel-head"><h2>Request a return</h2></div><form id="return-form" class="quick-form"><textarea name="reason" placeholder="Reason for return" required></textarea><button class="primary">Submit request</button></form></section>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/portal.js"></script>{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard | Carpenter Management System{% endblock %}
+{% block navbar_title %}Customer Portal{% endblock %}
+
+{% block content %}
+{% url 'accounts:profile' as profile_url %}
+{% include "components/page_header.html" with title="Hello, "|add:user_profile.full_name subtitle="Your account details and shared workshop documents." %}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+        <section class="cms-card p-4 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-person"></i></span>
+                <div><h2 class="h5 fw-bold mb-1">Your account</h2><p class="text-muted mb-0">Contact details on file</p></div>
+            </div>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted">Name</dt><dd class="col-sm-8">{{ user_profile.full_name }}</dd>
+                <dt class="col-sm-4 text-muted">Email</dt><dd class="col-sm-8 text-break">{{ request.user.email }}</dd>
+                <dt class="col-sm-4 text-muted">Phone</dt><dd class="col-sm-8">{{ user_profile.phone_number }}</dd>
+            </dl>
+            <a href="{{ profile_url }}" class="btn btn-outline-secondary btn-touch mt-3"><i class="bi bi-person-circle"></i><span>View Profile</span></a>
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="cms-card p-4 h-100" aria-labelledby="customer-documents-title">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-file-earmark-text"></i></span>
+                <div><h2 id="customer-documents-title" class="h5 fw-bold mb-1">Documents from your workshop</h2><p class="text-muted mb-0">Quotations and invoices</p></div>
+            </div>
+            <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                    <div class="document-status-card p-3 h-100">
+                        <div class="small fw-semibold"><i class="bi bi-file-earmark-text me-1"></i>Quotations</div>
+                        <div class="small text-muted mt-1">No shared records are connected yet.</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="document-status-card p-3 h-100">
+                        <div class="small fw-semibold"><i class="bi bi-receipt me-1"></i>Invoices</div>
+                        <div class="small text-muted mt-1">No shared records are connected yet.</div>
+                    </div>
+                </div>
+            </div>
+            <p class="small text-muted mt-3 mb-0">Document sharing will appear here after the shop and customer records are linked.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

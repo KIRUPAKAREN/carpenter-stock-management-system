@@ -1,0 +1,25 @@
+{
+    "name": "Carpenter Management System",
+    "short_name": "Carpenter Shop",
+    "description": "Manage your carpentry shop profile, customers, quotations, and invoices.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#f6f4ef",
+    "theme_color": "#8b5a2b",
+    "icons": [
+        {
+            "src": "/static/images/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/images/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Customers | Carpenter Management System{% endblock %}
+{% block navbar_title %}Customers{% endblock %}
+
+{% block content %}
+{% include "components/page_header.html" with title="Customers" subtitle="Find and review the people you build for." %}
+
+<div class="alert alert-warning d-flex align-items-start gap-2" role="note">
+    <i class="bi bi-info-circle-fill mt-1"></i>
+    <div><strong>Customer records are not connected.</strong> You can review the form layout, but changes cannot be saved until the backend provides shop-linked customer records.</div>
+</div>
+
+<section class="cms-card overflow-hidden" aria-labelledby="customer-list-heading">
+    <div class="p-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h2 id="customer-list-heading" class="h6 fw-bold mb-1">Customer directory</h2>
+            <p class="small text-muted mb-0">No sample records are displayed.</p>
+        </div>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+            <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="search" class="form-control" placeholder="Search name, phone or email"
+                       aria-label="Search customers" data-table-search="customersTable">
+            </div>
+            <button type="button" class="btn btn-cms-primary btn-touch flex-shrink-0"
+                    data-record-create data-record-target="customerFormModal"
+                    data-record-label="Customer"
+                    data-bs-toggle="modal" data-bs-target="#customerFormModal">
+                <i class="bi bi-person-plus"></i><span>Add Customer</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover cms-table mb-0" id="customersTable">
+            <thead>
+                <tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">Email</th><th scope="col">Address</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr data-searchable>
+                    <td class="fw-semibold">{{ customer.name|default:customer.full_name }}</td>
+                    <td>{{ customer.phone_number|default:"—" }}</td>
+                    <td class="text-break">{{ customer.email|default:"—" }}</td>
+                    <td>{{ customer.address|default:"—" }}</td>
+                    <td class="text-nowrap directory-actions">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                data-record-view data-record-target="customerDetailsModal"
+                                data-record-name="{{ customer.name|default:customer.full_name }}"
+                                data-record-phone="{{ customer.phone_number }}"
+                                data-record-email="{{ customer.email }}"
+                                data-record-address="{{ customer.address }}"
+                                data-bs-toggle="modal" data-bs-target="#customerDetailsModal">
+                            <i class="bi bi-eye"></i><span class="visually-hidden">View details for {{ customer.name|default:customer.full_name }}</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-record-edit data-record-target="customerFormModal"
+                                data-record-label="Customer"
+                                data-record-id="{{ customer.id }}"
+                                data-record-name="{{ customer.name|default:customer.full_name }}"
+                                data-record-phone="{{ customer.phone_number }}"
+                                data-record-email="{{ customer.email }}"
+                                data-record-address="{{ customer.address }}"
+                                data-bs-toggle="modal" data-bs-target="#customerFormModal">
+                            <i class="bi bi-pencil"></i><span class="visually-hidden">Edit {{ customer.name|default:customer.full_name }}</span>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr data-directory-empty>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-people fs-2 d-block mb-2"></i>
+                        No shop-linked customer records are available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr data-search-empty hidden><td colspan="5" class="text-center py-4 text-muted">No customers match your search.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="modal fade" id="customerFormModal" tabindex="-1" aria-labelledby="customerFormTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form method="post" data-record-form novalidate>
+                {% csrf_token %}
+                <div class="modal-header">
+                    <div>
+                        <h2 class="modal-title h5 fw-bold" id="customerFormTitle" data-record-form-title>Add Customer</h2>
+                        <p class="small text-muted mb-0">Form preview; saving is not connected.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" data-record-field="id">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="customer-name" class="form-label cms-form-label">Customer name <span class="text-danger">*</span></label>
+                            <input id="customer-name" class="form-control" name="name" data-record-field="name" required maxlength="150" autocomplete="name">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="customer-phone" class="form-label cms-form-label">Phone number <span class="text-danger">*</span></label>
+                            <input id="customer-phone" class="form-control" name="phone_number" data-record-field="phone" type="tel" required maxlength="16" autocomplete="tel">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="customer-email" class="form-label cms-form-label">Email address</label>
+                            <input id="customer-email" class="form-control" name="email" data-record-field="email" type="email" maxlength="254" autocomplete="email">
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="customer-address" class="form-label cms-form-label">Address</label>
+                            <textarea id="customer-address" class="form-control" name="address" data-record-field="address" rows="2" maxlength="500" autocomplete="street-address"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer flex-column flex-sm-row align-items-stretch align-items-sm-center">
+                    <span id="customerSaveStatus" class="small text-muted me-sm-auto">A backend save endpoint is required to store customer records.</span>
+                    <button type="button" class="btn btn-outline-secondary btn-touch" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-cms-primary btn-touch" disabled aria-describedby="customerSaveStatus">
+                        <i class="bi bi-check-lg"></i><span>Save unavailable</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="customerDetailsModal" tabindex="-1" aria-labelledby="customerDetailsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5 fw-bold" id="customerDetailsTitle">Customer details</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <dl class="row mb-0">
+                    <dt class="col-4 text-muted">Name</dt><dd class="col-8" data-record-detail="name"></dd>
+                    <dt class="col-4 text-muted">Phone</dt><dd class="col-8" data-record-detail="phone"></dd>
+                    <dt class="col-4 text-muted">Email</dt><dd class="col-8 text-break" data-record-detail="email"></dd>
+                    <dt class="col-4 text-muted">Address</dt><dd class="col-8" data-record-detail="address"></dd>
+                </dl>
+                <p class="small text-muted border-top pt-3 mb-0">Details display when customer records are supplied by the backend.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

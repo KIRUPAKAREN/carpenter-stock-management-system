@@ -1,0 +1,193 @@
+{% include "components/page_header.html" with title=document_heading subtitle=document_subtitle %}
+
+<div class="alert alert-warning d-flex align-items-start gap-2 document-notice" role="note">
+    <i class="bi bi-info-circle-fill mt-1"></i>
+    <div><strong>Draft only.</strong> This page calculates and prints a draft in your browser. It is not saved, and there is no document history or payment tracking yet.</div>
+</div>
+
+<div class="row g-4 align-items-start">
+    <div class="col-12 col-xl-7 document-editor">
+        <form class="cms-card p-3 p-md-4" method="post" data-document-builder data-document-label="{{ document_label }}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="items-TOTAL_FORMS" data-items-total value="1">
+            <input type="hidden" name="items-INITIAL_FORMS" value="0">
+            <input type="hidden" name="items-MIN_NUM_FORMS" value="0">
+            <input type="hidden" name="items-MAX_NUM_FORMS" value="1000">
+            <noscript><div class="alert alert-warning">JavaScript is required for draft calculations. This form does not save records.</div></noscript>
+            <h2 class="h5 fw-bold mb-1">Enter document details</h2>
+            <p class="text-muted small mb-4">Add the customer and each piece of work. Totals update as you type.</p>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-7">
+                    <label class="form-label cms-form-label" for="document-customer">Customer name <span class="text-danger">*</span></label>
+                    {% if customers %}
+                    <select class="form-select" id="document-customer" name="customer_id" data-document-customer required>
+                        <option value="">Choose a customer</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.id }}" data-customer-name="{{ customer.name|default:customer.full_name }}">{{ customer.name|default:customer.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                    {% else %}
+                    <input class="form-control" id="document-customer" name="customer_name" data-document-customer required maxlength="150" placeholder="Enter customer name">
+                    <div class="form-text">Customer selection will be available when shop-linked customer records are connected.</div>
+                    {% endif %}
+                </div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label cms-form-label" for="document-date">Date <span class="text-danger">*</span></label>
+                    <input class="form-control" id="document-date" name="document_date" data-document-date type="date" required>
+                </div>
+            </div>
+
+            <h3 class="h6 fw-bold mt-4 mb-2">Work and charges</h3>
+            <div class="document-items" data-document-items>
+                <div class="document-item-row row g-2 align-items-end" data-line-item>
+                    <div class="col-12 col-sm-5">
+                        <label class="form-label small fw-semibold" for="item-description-1">Work description</label>
+                        <input class="form-control" id="item-description-1" name="items-0-description" data-item-description required maxlength="200" placeholder="e.g. Custom cabinet">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold" for="item-quantity-1">Quantity</label>
+                        <input class="form-control" id="item-quantity-1" name="items-0-quantity" data-item-quantity type="number" min="0.01" step="0.01" value="1" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold" for="item-rate-1">Rate (₹)</label>
+                        <input class="form-control" id="item-rate-1" name="items-0-rate" data-item-rate type="number" min="0" step="0.01" value="0" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold" for="item-amount-1">Amount</label>
+                        <output class="form-control document-line-amount" id="item-amount-1" data-item-amount aria-live="polite">₹0.00</output>
+                    </div>
+                    <div class="col-12 col-sm-1 d-grid">
+                        <button class="btn btn-outline-danger document-remove-item" type="button" data-remove-item aria-label="Remove work item" title="Remove work item">
+                            <i class="bi bi-trash"></i><span class="d-sm-none ms-1">Remove item</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <template data-line-item-template>
+                <div class="document-item-row row g-2 align-items-end" data-line-item>
+                    <div class="col-12 col-sm-5">
+                        <label class="form-label small fw-semibold">Work description</label>
+                        <input class="form-control" name="items-__prefix__-description" data-item-description required maxlength="200" placeholder="Describe the work">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold">Quantity</label>
+                        <input class="form-control" name="items-__prefix__-quantity" data-item-quantity type="number" min="0.01" step="0.01" value="1" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold">Rate (₹)</label>
+                        <input class="form-control" name="items-__prefix__-rate" data-item-rate type="number" min="0" step="0.01" value="0" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold">Amount</label>
+                        <output class="form-control document-line-amount" data-item-amount aria-live="polite">₹0.00</output>
+                    </div>
+                    <div class="col-12 col-sm-1 d-grid">
+                        <button class="btn btn-outline-danger document-remove-item" type="button" data-remove-item aria-label="Remove work item" title="Remove work item">
+                            <i class="bi bi-trash"></i><span class="d-sm-none ms-1">Remove item</span>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <button type="button" class="btn btn-outline-secondary btn-touch mt-3" data-add-item>
+                <i class="bi bi-plus-lg"></i><span>Add another work item</span>
+            </button>
+
+            <div class="row g-3 mt-2">
+                <div class="col-12 col-sm-6">
+                    <label class="form-label cms-form-label" for="document-gst">GST (%)</label>
+                    <input class="form-control" id="document-gst" name="gst_rate" data-document-gst type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+                </div>
+                <div class="col-12 col-sm-6">
+                    <label class="form-label cms-form-label" for="document-discount">Discount (₹)</label>
+                    <input class="form-control" id="document-discount" name="discount_amount" data-document-discount type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                </div>
+                <div class="col-12">
+                    <label class="form-label cms-form-label" for="document-notes">Notes (optional)</label>
+                    <textarea class="form-control" id="document-notes" name="notes" data-document-notes rows="2" maxlength="500" placeholder="Add any useful notes for your customer"></textarea>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+                <button type="button" class="btn btn-cms-primary btn-touch" data-print-document>
+                    <i class="bi bi-printer"></i><span>Print {{ document_label }} Draft</span>
+                </button>
+                <button type="reset" class="btn btn-outline-secondary btn-touch" data-reset-document>
+                    <i class="bi bi-arrow-counterclockwise"></i><span>Clear Draft</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="cms-card p-3 p-md-4 mt-4">
+            <h2 class="h6 fw-bold mb-2">Document history</h2>
+            <p class="text-muted mb-0">History is not available until this project has document storage and customer links.</p>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="document-preview cms-card p-4 p-md-5" data-document-preview aria-label="{{ document_label }} print preview">
+            <div class="d-flex justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4">
+                <div>
+                    <div class="document-kicker">{{ document_label }}</div>
+                    <h2 class="h3 fw-bold mb-1" data-preview-heading>{{ document_label }}</h2>
+                    <div class="small text-muted">Date: <span data-preview-date></span></div>
+                    {% if document_label == "Invoice" %}
+                    <div class="small text-muted">Draft reference: <span data-preview-number></span></div>
+                    {% endif %}
+                </div>
+                <i class="bi {{ document_icon }} document-preview-icon" aria-hidden="true"></i>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="h6 fw-bold mb-1" data-preview-shop>{{ request.user.owner_profile.shop_name }}</h3>
+                <div class="small text-muted" data-preview-address>{{ request.user.owner_profile.shop_address }}</div>
+                <div class="small text-muted">Phone: <span data-preview-phone>{{ request.user.profile.phone_number }}</span></div>
+                <div class="small text-muted">GSTIN: <span data-preview-gst-number>{{ request.user.owner_profile.gst_number }}</span></div>
+            </div>
+
+            <div class="document-customer-box mb-4">
+                <div class="small text-muted">Prepared for</div>
+                <div class="fw-bold" data-preview-customer>Customer name</div>
+            </div>
+
+            <div class="table-responsive document-preview-table">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Work description</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody data-preview-items></tbody>
+                </table>
+            </div>
+
+            <div class="document-totals ms-auto" aria-live="polite" aria-atomic="true">
+                <div class="d-flex justify-content-between gap-4 py-1"><span>Subtotal</span><strong data-preview-subtotal>₹0.00</strong></div>
+                <div class="d-flex justify-content-between gap-4 py-1"><span>GST (<span data-preview-gst-rate>0</span>%)</span><strong data-preview-gst>₹0.00</strong></div>
+                <div class="d-flex justify-content-between gap-4 py-1"><span>Discount</span><strong data-preview-discount>−₹0.00</strong></div>
+                <div class="d-flex justify-content-between gap-4 border-top mt-2 pt-2 fs-5"><strong>Total</strong><strong data-preview-total>₹0.00</strong></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top" data-preview-notes-wrap hidden>
+                <div class="small text-muted fw-semibold">Notes</div>
+                <p class="mb-0 text-break" data-preview-notes></p>
+            </div>
+            <p class="small text-muted mt-5 mb-0">
+                {% if document_label == "Invoice" %}Thank you for your business.{% else %}Thank you for considering our workshop for your project.{% endif %}
+            </p>
+            <div class="document-draft-mark mt-4">UNSAVED DRAFT</div>
+            {% if document_label == "Invoice" %}
+            <div class="document-share-actions mt-4 pt-3 border-top">
+                <button type="button" class="btn btn-success btn-touch w-100" data-share-invoice>
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Share via WhatsApp</span>
+                </button>
+                <p class="small text-muted mt-2 mb-2">
+                    If file sharing is supported, choose WhatsApp in the share sheet. Otherwise, the PDF downloads and you must attach it manually in WhatsApp. Internet is required for delivery; nothing is sent automatically.
+                </p>
+                <div class="small" data-share-status role="status" aria-live="polite" hidden></div>
+                <a class="small fw-semibold" data-whatsapp-fallback-link target="_blank" rel="noopener noreferrer" hidden>
+                    Open WhatsApp with the prepared message
+                </a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>

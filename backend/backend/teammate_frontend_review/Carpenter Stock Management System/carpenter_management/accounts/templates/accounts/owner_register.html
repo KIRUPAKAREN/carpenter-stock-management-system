@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Owner Registration | Carpenter Management System{% endblock %}
+{% block navbar_title %}Shop Owner Registration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-7 col-xl-6">
+        {% url 'accounts:owner_login' as owner_login_url %}
+        {% include "components/page_header.html" with title="Register Your Shop" subtitle="Create an owner account to manage your carpentry workshop." %}
+
+        {% url 'accounts:index' as portal_url %}
+        {% include "components/form_card.html" with form=form form_title="Shop Owner Details" submit_label="Create Owner Account" cancel_url=portal_url %}
+
+        <div class="text-center mt-3">
+            <span class="text-muted">Already registered your shop?</span>
+            <a href="{% url 'accounts:owner_login' %}" class="fw-semibold ms-1">Sign in as Owner</a>
+            <span class="mx-2 text-muted">&bull;</span>
+            <a href="{% url 'accounts:customer_register' %}" class="fw-semibold">Register as Customer</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

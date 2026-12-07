@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Raw Materials | Carpenter Management System{% endblock %}
+{% block navbar_title %}Raw Material Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Raw Material Management</h1>
+        <p class="text-muted mb-0">Track timber, plywood, laminates, hardware, adhesives, paint, and workshop materials.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-cms-primary btn-touch" data-bs-toggle="modal" data-bs-target="#rawMaterialModal" data-rm-create>
+            <i class="bi bi-plus-lg"></i><span>Add Raw Material</span>
+        </button>
+        <a href="{% url 'inventory:production' %}" class="btn btn-outline-dark btn-touch">
+            <i class="bi bi-hammer"></i><span>Convert to Finished Goods</span>
+        </a>
+    </div>
+</div>
+
+<section class="cms-card overflow-hidden">
+    <div class="p-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+        <div>
+            <h2 class="h6 fw-bold mb-0">Raw Materials Directory</h2>
+            <small class="text-muted">{{ materials|length }} active material{{ materials|length|pluralize }}</small>
+        </div>
+        <form method="get" class="input-group" style="max-width: 340px;">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" name="search" value="{{ search }}" class="form-control" placeholder="Search material, code, type">
+            {% if search %}
+            <a href="{% url 'inventory:raw_materials' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover cms-table mb-0">
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Code</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th class="text-end">Available</th>
+                    <th>Unit</th>
+                    <th class="text-end">Purchase Price</th>
+                    <th class="text-end">Min Level</th>
+                    <th>Location</th>
+                    <th>Supplier</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in materials %}
+                <tr>
+                    <td class="fw-semibold">
+                        {{ m.name }}
+                        {% if m.description %}<div class="small text-muted text-truncate" style="max-width: 220px;">{{ m.description }}</div>{% endif %}
+                    </td>
+                    <td><code>{{ m.sku }}</code></td>
+                    <td>{{ m.material_type|default:"—" }}</td>
+                    <td>{{ m.category.name }}</td>
+                    <td class="text-end fw-bold">
+                        {{ m.available_quantity }}
+                        {% if m.inventory and m.inventory.is_out_of_stock %}
+                        <span class="badge text-bg-danger ms-1">Out</span>
+                        {% elif m.inventory and m.inventory.is_low_stock %}
+                        <span class="badge text-bg-warning ms-1">Low</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ m.get_unit_display }}</td>
+                    <td class="text-end">₹{{ m.cost_price }}</td>
+                    <td class="text-end">{% if m.inventory %}{{ m.inventory.reorder_level }}{% else %}5.00{% endif %}</td>
+                    <td>{% if m.inventory %}{{ m.inventory.storage_location|default:"—" }}{% else %}—{% endif %}</td>
+                    <td>{% if m.default_supplier %}{{ m.default_supplier.name }}{% else %}—{% endif %}</td>
+                    <td class="text-nowrap">
+                        <a href="{% url 'inventory:stock_in' %}?product={{ m.id }}" class="btn btn-sm btn-outline-success" title="Add stock">+Stock</a>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#rawMaterialModal"
+                                data-rm-edit
+                                data-id="{{ m.id }}"
+                                data-name="{{ m.name }}"
+                                data-sku="{{ m.sku }}"
+                                data-material="{{ m.material_type }}"
+                                data-category="{{ m.category_id }}"
+                                data-unit="{{ m.unit }}"
+                                data-cost="{{ m.cost_price }}"
+                                data-reorder="{% if m.inventory %}{{ m.inventory.reorder_level }}{% else %}5.00{% endif %}"
+                                data-location="{% if m.inventory %}{{ m.inventory.storage_location }}{% endif %}"
+                                data-supplier="{{ m.default_supplier_id|default:'' }}"
+                                data-description="{{ m.description }}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" class="text-center py-5 text-muted">
+                        <i class="bi bi-tree fs-2 d-block mb-2"></i>
+                        No raw materials added yet. Click <strong>Add Raw Material</strong> to register timber, plywood, laminates, or hardware.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Raw Material Add / Edit Modal -->
+<div class="modal fade" id="rawMaterialModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="id" id="rm-id">
+                <div class="modal-header">
+                    <h2 class="modal-title h5 fw-bold" id="rm-title">Add Raw Material</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label cms-form-label" for="rm-name">Material Name *</label>
+                        <input id="rm-name" name="name" class="form-control" required placeholder="e.g. Burma Teak Wood">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label cms-form-label" for="rm-sku">Material Code</label>
+                        <input id="rm-sku" name="sku" class="form-control" placeholder="Auto if blank">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label cms-form-label" for="rm-type">Material Type</label>
+                        <input id="rm-type" name="material_type" list="material-presets-list" class="form-control" placeholder="e.g. Teak wood">
+                        <datalist id="material-presets-list">
+                            {% for preset in material_presets %}
+                            <option value="{{ preset }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label cms-form-label" for="rm-category">Category</label>
+                        <select id="rm-category" name="category_id" class="form-select">
+                            <option value="">Raw Materials (Default)</option>
+                            {% for c in categories %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label cms-form-label" for="rm-new-cat">Or New Category</label>
+                        <input id="rm-new-cat" name="new_category_name" class="form-control">
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <label class="form-label cms-form-label" for="rm-unit">Unit *</label>
+                        <select id="rm-unit" name="unit" class="form-select">
+                            {% for val, lbl in unit_choices %}
+                            <option value="{{ val }}">{{ lbl }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label cms-form-label" for="rm-cost">Purchase Price (₹)</label>
+                        <input id="rm-cost" name="cost_price" type="number" min="0" step="0.01" value="0" class="form-control">
+                    </div>
+                    <div class="col-6 col-md-3" id="rm-init-wrap">
+                        <label class="form-label cms-form-label" for="rm-init">Opening Quantity</label>
+                        <input id="rm-init" name="initial_quantity" type="number" min="0" step="0.01" value="0" class="form-control">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label cms-form-label" for="rm-reorder">Min Stock Level</label>
+                        <input id="rm-reorder" name="reorder_level" type="number" min="0" step="0.01" value="5" class="form-control">
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label class="form-label cms-form-label" for="rm-location">Storage Location</label>
+                        <input id="rm-location" name="storage_location" class="form-control" placeholder="e.g. Timber Shed">
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label cms-form-label" for="rm-supplier">Supplier</label>
+                        <select id="rm-supplier" name="default_supplier_id" class="form-select">
+                            <option value="">None</option>
+                            {% for v in vendors %}
+                            <option value="{{ v.id }}">{{ v.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label cms-form-label" for="rm-desc">Description</label>
+                        <textarea id="rm-desc" name="description" rows="2" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" name="action" value="delete" id="rm-del" class="btn btn-outline-danger me-auto" hidden formnovalidate onclick="return confirm('Delete or archive this raw material?')">Delete</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" name="action" value="save" class="btn btn-cms-primary">Save Raw Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-rm-create]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.getElementById("rm-title").textContent = "Add Raw Material";
+            document.getElementById("rm-id").value = "";
+            document.getElementById("rm-name").value = "";
+            document.getElementById("rm-sku").value = "";
+            document.getElementById("rm-type").value = "";
+            document.getElementById("rm-category").selectedIndex = 0;
+            document.getElementById("rm-new-cat").value = "";
+            document.getElementById("rm-unit").value = "cft";
+            document.getElementById("rm-cost").value = "0";
+            document.getElementById("rm-init").value = "0";
+            document.getElementById("rm-reorder").value = "5";
+            document.getElementById("rm-location").value = "";
+            document.getElementById("rm-supplier").selectedIndex = 0;
+            document.getElementById("rm-desc").value = "";
+            document.getElementById("rm-init-wrap").hidden = false;
+            document.getElementById("rm-del").hidden = true;
+        });
+    });
+
+    document.querySelectorAll("[data-rm-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.getElementById("rm-title").textContent = "Edit Raw Material";
+            document.getElementById("rm-id").value = btn.dataset.id || "";
+            document.getElementById("rm-name").value = btn.dataset.name || "";
+            document.getElementById("rm-sku").value = btn.dataset.sku || "";
+            document.getElementById("rm-type").value = btn.dataset.material || "";
+            document.getElementById("rm-category").value = btn.dataset.category || "";
+            document.getElementById("rm-unit").value = btn.dataset.unit || "cft";
+            document.getElementById("rm-cost").value = btn.dataset.cost || "0";
+            document.getElementById("rm-reorder").value = btn.dataset.reorder || "5";
+            document.getElementById("rm-location").value = btn.dataset.location || "";
+            document.getElementById("rm-supplier").value = btn.dataset.supplier || "";
+            document.getElementById("rm-desc").value = btn.dataset.description || "";
+            document.getElementById("rm-init-wrap").hidden = true;
+            document.getElementById("rm-del").hidden = false;
+        });
+    });
+});
+</script>
+{% endblock %}

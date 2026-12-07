@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Invoices | Carpenter Management System{% endblock %}
+{% block navbar_title %}Invoices{% endblock %}
+
+{% block content %}
+{% include "components/document_builder.html" with document_label="Invoice" document_heading="Create an Invoice Draft" document_subtitle="Prepare a clear bill for your completed work." document_icon="bi-receipt" %}
+{% endblock %}

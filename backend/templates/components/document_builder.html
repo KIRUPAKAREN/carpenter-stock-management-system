@@ -1,0 +1,487 @@
+{% include "components/page_header.html" with title=document_heading subtitle=document_subtitle %}
+
+{% if active_document %}
+{{ active_document|json_script:"savedDocumentData" }}
+{% endif %}
+
+<div class="row g-4 align-items-start">
+    <div class="col-12 col-xl-7 document-editor">
+        <form class="cms-card p-3 p-md-4" method="post" data-document-builder data-document-label="{{ document_label }}" data-product-search-url="{% url 'inventory:product-search' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="document_id" value="{{ active_document.id|default:'' }}">
+            <input type="hidden" name="items-TOTAL_FORMS" data-items-total value="{{ active_document.items|length|default:1 }}">
+            <input type="hidden" name="items-INITIAL_FORMS" value="0">
+            <input type="hidden" name="items-MIN_NUM_FORMS" value="0">
+            <input type="hidden" name="items-MAX_NUM_FORMS" value="1000">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        {% if active_document %}
+                            Edit {{ document_label }}: {{ active_document.number }}
+                        {% else %}
+                            Enter {{ document_label|lower }} details
+                        {% endif %}
+                    </h2>
+                    <p class="text-muted small mb-0">Add the customer and each piece of work. Totals are verified on the server when saved.</p>
+                </div>
+                {% if active_document %}
+                <a href="{% if document_label == 'Invoice' %}{% url 'invoices:index' %}{% else %}{% url 'sales:index' %}{% endif %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-plus-lg"></i><span>New {{ document_label }}</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label class="form-label cms-form-label" for="document-customer">Customer <span class="text-danger">*</span></label>
+                    <select class="form-select" id="document-customer" name="customer_id" data-document-customer required>
+                        <option value="">Choose a customer</option>
+                        {% for customer in customers %}
+                        <option value="{{ customer.id }}"
+                                data-customer-name="{{ customer.name }}"
+                                data-customer-phone="{{ customer.phone }}"
+                                {% if active_document and active_document.customer_id == customer.id %}selected{% endif %}>
+                            {{ customer.name }} ({{ customer.phone }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if not customers %}
+                    <div class="form-text text-warning-emphasis">
+                        Add a customer in <a href="{% url 'customers:index' %}">Customers</a> first.
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label cms-form-label" for="document-date">Date <span class="text-danger">*</span></label>
+                    <input class="form-control" id="document-date" name="document_date" data-document-date type="date"
+                           value="{{ active_document.date|default:'' }}" required>
+                </div>
+                <div class="col-6 col-md-3">
+                    {% if document_label == "Quotation" %}
+                    <label class="form-label cms-form-label" for="document-secondary-date">Valid until</label>
+                    <input class="form-control" id="document-secondary-date" name="valid_until" type="date"
+                           value="{{ active_document.secondary_date|default:'' }}">
+                    {% else %}
+                    <label class="form-label cms-form-label" for="document-secondary-date">Due date</label>
+                    <input class="form-control" id="document-secondary-date" name="due_date" type="date"
+                           value="{{ active_document.secondary_date|default:'' }}">
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-2">
+                <h3 class="h6 fw-bold mb-0">Work and charges</h3>
+                <div class="input-group input-group-sm" style="max-width: 310px;">
+                    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input type="search" class="form-control" data-inventory-search-input
+                           placeholder="Filter inventory by name or SKU..." aria-label="Filter inventory products">
+                </div>
+            </div>
+            <div class="document-items" data-document-items>
+                {% if active_document and active_document.items %}
+                    {% for item in active_document.items %}
+                    <div class="document-item-row row g-2 align-items-end" data-line-item>
+                        <div class="col-12 col-sm-5">
+                            <select class="form-select form-select-sm mb-1" id="id_items-{{ forloop.counter0 }}-product" name="items-{{ forloop.counter0 }}-product" data-item-product aria-label="Inventory product, item {{ forloop.counter }}">
+                                <option value="">Custom work item (no stock deduction)</option>
+                                {% for p in inventory_products %}
+                                <option value="{{ p.id }}"
+                                        data-product-name="{{ p.name }}"
+                                        data-product-sku="{{ p.sku }}"
+                                        data-product-price="{{ p.selling_price }}"
+                                        data-product-stock="{{ p.available_quantity }}"
+                                        data-product-unit="{{ p.unit }}"
+                                        data-product-type="{{ p.get_product_type_display }}"
+                                        data-product-image="{% if p.image %}{{ p.image.url }}{% endif %}"
+                                        {% if item.product_id == p.id %}selected{% endif %}>
+                                    {{ p.name }} ({{ p.sku }} &middot; {{ p.available_quantity }} {{ p.unit }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <label class="form-label small fw-semibold" for="id_items-{{ forloop.counter0 }}-description">Work description</label>
+                            <input class="form-control" id="id_items-{{ forloop.counter0 }}-description" name="items-{{ forloop.counter0 }}-description" data-item-description value="{{ item.description }}" required maxlength="200" placeholder="e.g. Custom cabinet">
+                            <div class="small text-muted d-flex align-items-center gap-2 mt-1" data-item-stock-hint hidden></div>
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <label class="form-label small fw-semibold" for="id_items-{{ forloop.counter0 }}-quantity">Quantity</label>
+                            <input class="form-control" id="id_items-{{ forloop.counter0 }}-quantity" name="items-{{ forloop.counter0 }}-quantity" data-item-quantity type="number" min="0.01" step="0.01" value="{{ item.quantity }}" required inputmode="decimal">
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <label class="form-label small fw-semibold" for="id_items-{{ forloop.counter0 }}-rate">Rate (₹)</label>
+                            <input class="form-control" id="id_items-{{ forloop.counter0 }}-rate" name="items-{{ forloop.counter0 }}-rate" data-item-rate type="number" min="0" step="0.01" value="{{ item.rate }}" required inputmode="decimal">
+                        </div>
+                        <div class="col-4 col-sm-2">
+                            <label class="form-label small fw-semibold" for="id_items-{{ forloop.counter0 }}-amount">Amount</label>
+                            <output class="form-control document-line-amount" id="id_items-{{ forloop.counter0 }}-amount" data-item-amount aria-live="polite">₹{{ item.line_total }}</output>
+                        </div>
+                        <div class="col-12 col-sm-1 d-grid">
+                            <button class="btn btn-outline-danger document-remove-item" type="button" data-remove-item aria-label="Remove work item" title="Remove work item">
+                                <i class="bi bi-trash"></i><span class="d-sm-none ms-1">Remove item</span>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="document-item-row row g-2 align-items-end" data-line-item>
+                    <div class="col-12 col-sm-5">
+                        <select class="form-select form-select-sm mb-1" id="id_items-0-product" name="items-0-product" data-item-product aria-label="Inventory product, item 1">
+                            <option value="">Custom work item (no stock deduction)</option>
+                            {% for p in inventory_products %}
+                            <option value="{{ p.id }}"
+                                    data-product-name="{{ p.name }}"
+                                    data-product-sku="{{ p.sku }}"
+                                    data-product-price="{{ p.selling_price }}"
+                                    data-product-stock="{{ p.available_quantity }}"
+                                    data-product-unit="{{ p.unit }}"
+                                    data-product-type="{{ p.get_product_type_display }}"
+                                    data-product-image="{% if p.image %}{{ p.image.url }}{% endif %}">
+                                {{ p.name }} ({{ p.sku }} &middot; {{ p.available_quantity }} {{ p.unit }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label small fw-semibold" for="item-description-1">Work description</label>
+                        <input class="form-control" id="item-description-1" name="items-0-description" data-item-description required maxlength="200" placeholder="e.g. Custom cabinet">
+                        <div class="small text-muted d-flex align-items-center gap-2 mt-1" data-item-stock-hint hidden></div>
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold" for="item-quantity-1">Quantity</label>
+                        <input class="form-control" id="item-quantity-1" name="items-0-quantity" data-item-quantity type="number" min="0.01" step="0.01" value="1" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold" for="item-rate-1">Rate (₹)</label>
+                        <input class="form-control" id="item-rate-1" name="items-0-rate" data-item-rate type="number" min="0" step="0.01" value="0" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold" for="item-amount-1">Amount</label>
+                        <output class="form-control document-line-amount" id="item-amount-1" data-item-amount aria-live="polite">₹0.00</output>
+                    </div>
+                    <div class="col-12 col-sm-1 d-grid">
+                        <button class="btn btn-outline-danger document-remove-item" type="button" data-remove-item aria-label="Remove work item" title="Remove work item">
+                            <i class="bi bi-trash"></i><span class="d-sm-none ms-1">Remove item</span>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <template data-line-item-template>
+                <div class="document-item-row row g-2 align-items-end" data-line-item>
+                    <div class="col-12 col-sm-5">
+                        <select class="form-select form-select-sm mb-1" name="items-__prefix__-product" data-item-product aria-label="Inventory product">
+                            <option value="">Custom work item (no stock deduction)</option>
+                            {% for p in inventory_products %}
+                            <option value="{{ p.id }}"
+                                    data-product-name="{{ p.name }}"
+                                    data-product-sku="{{ p.sku }}"
+                                    data-product-price="{{ p.selling_price }}"
+                                    data-product-stock="{{ p.available_quantity }}"
+                                    data-product-unit="{{ p.unit }}"
+                                    data-product-type="{{ p.get_product_type_display }}"
+                                    data-product-image="{% if p.image %}{{ p.image.url }}{% endif %}">
+                                {{ p.name }} ({{ p.sku }} &middot; {{ p.available_quantity }} {{ p.unit }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <label class="form-label small fw-semibold">Work description</label>
+                        <input class="form-control" name="items-__prefix__-description" data-item-description required maxlength="200" placeholder="Describe the work">
+                        <div class="small text-muted d-flex align-items-center gap-2 mt-1" data-item-stock-hint hidden></div>
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold">Quantity</label>
+                        <input class="form-control" name="items-__prefix__-quantity" data-item-quantity type="number" min="0.01" step="0.01" value="1" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold">Rate (₹)</label>
+                        <input class="form-control" name="items-__prefix__-rate" data-item-rate type="number" min="0" step="0.01" value="0" required inputmode="decimal">
+                    </div>
+                    <div class="col-4 col-sm-2">
+                        <label class="form-label small fw-semibold">Amount</label>
+                        <output class="form-control document-line-amount" data-item-amount aria-live="polite">₹0.00</output>
+                    </div>
+                    <div class="col-12 col-sm-1 d-grid">
+                        <button class="btn btn-outline-danger document-remove-item" type="button" data-remove-item aria-label="Remove work item" title="Remove work item">
+                            <i class="bi bi-trash"></i><span class="d-sm-none ms-1">Remove item</span>
+                        </button>
+                    </div>
+                </div>
+            </template>
+
+            <button type="button" class="btn btn-outline-secondary btn-touch mt-3" data-add-item>
+                <i class="bi bi-plus-lg"></i><span>Add another work item</span>
+            </button>
+
+            <div class="row g-3 mt-2">
+                <div class="col-6 {% if document_label == 'Invoice' %}col-sm-3{% else %}col-sm-4{% endif %}">
+                    <label class="form-label cms-form-label" for="document-gst">GST (%)</label>
+                    <input class="form-control" id="document-gst" name="gst_rate" data-document-gst type="number" min="0" max="100" step="0.01"
+                           value="{{ active_document.gst_rate|default:default_gst|default:0 }}" inputmode="decimal">
+                </div>
+                <div class="col-6 {% if document_label == 'Invoice' %}col-sm-3{% else %}col-sm-4{% endif %}">
+                    <label class="form-label cms-form-label" for="document-discount">Discount (₹)</label>
+                    <input class="form-control" id="document-discount" name="discount_amount" data-document-discount type="number" min="0" step="0.01"
+                           value="{{ active_document.discount_amount|default:0 }}" inputmode="decimal">
+                </div>
+                {% if document_label == "Quotation" %}
+                <div class="col-12 col-sm-4">
+                    <label class="form-label cms-form-label" for="document-status">Status</label>
+                    <select class="form-select" id="document-status" name="status">
+                        {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if active_document and active_document.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% else %}
+                <div class="col-6 col-sm-3">
+                    <label class="form-label cms-form-label" for="document-invoice-status">Invoice Status</label>
+                    <select class="form-select" id="document-invoice-status" name="invoice_status" data-invoice-status>
+                        {% for value, label in invoice_status_choices %}
+                        <option value="{{ value }}" {% if active_document and active_document.doc_status == value %}selected{% elif not active_document and value == 'confirmed' %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-sm-3">
+                    <label class="form-label cms-form-label" for="document-status">Payment Status</label>
+                    <select class="form-select" id="document-status" name="payment_status">
+                        {% for value, label in payment_status_choices %}
+                        <option value="{{ value }}" {% if active_document and active_document.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="col-12">
+                    <label class="form-label cms-form-label" for="document-notes">Notes (optional)</label>
+                    <textarea class="form-control" id="document-notes" name="notes" data-document-notes rows="2" maxlength="500" placeholder="Add any useful notes for your customer">{{ active_document.notes|default:'' }}</textarea>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+                <button type="submit" name="action" value="save" class="btn btn-cms-primary btn-touch">
+                    <i class="bi bi-check-lg"></i><span>Save {{ document_label }}</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-touch" data-print-document>
+                    <i class="bi bi-printer"></i><span>Print {{ document_label }}</span>
+                </button>
+                <button type="reset" class="btn btn-outline-secondary btn-touch" data-reset-document>
+                    <i class="bi bi-arrow-counterclockwise"></i><span>Clear</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="cms-card p-3 p-md-4 mt-4">
+            <h2 class="h6 fw-bold mb-3">{{ document_label }} history</h2>
+            {% if document_label == "Quotation" %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Quotation #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th class="text-end">Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for q in quotations %}
+                        <tr>
+                            <td class="fw-semibold">{{ q.quotation_number }}</td>
+                            <td>{{ q.customer.name }}</td>
+                            <td>{{ q.quotation_date|date:"d M Y" }}</td>
+                            <td class="text-end">₹{{ q.total_amount }}</td>
+                            <td><span class="badge text-bg-secondary">{{ q.get_status_display }}</span></td>
+                            <td class="text-nowrap">
+                                <a href="{% url 'sales:index' %}?view={{ q.id }}" class="btn btn-sm btn-outline-secondary" title="View / Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form method="post" action="{% url 'sales:convert' q.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-primary"
+                                            {% if q.invoices.exists %}disabled title="Already converted"{% else %}title="Convert to Invoice"{% endif %}>
+                                        <i class="bi bi-receipt"></i><span>{% if q.invoices.exists %}Converted{% else %}Convert{% endif %}</span>
+                                    </button>
+                                </form>
+                                {% if not q.invoices.exists %}
+                                <form method="post" class="d-inline" onsubmit="return confirm('Delete quotation {{ q.quotation_number }}?')">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="document_id" value="{{ q.id }}">
+                                    <button type="submit" name="action" value="delete" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No saved quotations yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th class="text-end">Total</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in invoices %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ inv.invoice_number }}
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    {% if inv.status == 'draft' %}
+                                    <span class="badge text-bg-warning">Draft</span>
+                                    {% else %}
+                                    <span class="badge text-bg-success">Confirmed</span>
+                                    {% endif %}
+                                    {% if inv.stock_deducted %}
+                                    <span class="badge text-bg-light border text-dark">Stock deducted</span>
+                                    {% endif %}
+                                </div>
+                                {% if inv.quotation_number %}
+                                <div class="small text-muted">From {{ inv.quotation_number }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ inv.display_customer }}</td>
+                            <td>{{ inv.invoice_date|date:"d M Y" }}</td>
+                            <td class="text-end">₹{{ inv.display_total }}</td>
+                            <td>
+                                <form method="post" class="d-flex align-items-center gap-1">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="document_id" value="{{ inv.id }}">
+                                    <input type="hidden" name="action" value="update_payment">
+                                    <select name="payment_status" class="form-select form-select-sm" aria-label="Payment status for {{ inv.invoice_number }}" onchange="this.form.submit()">
+                                        {% for val, lbl in payment_status_choices %}
+                                        <option value="{{ val }}" {% if inv.payment_status == val %}selected{% endif %}>{{ lbl }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="text-nowrap">
+                                {% if inv.status == 'draft' or not inv.stock_deducted %}
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="document_id" value="{{ inv.id }}">
+                                    <button type="submit" name="action" value="confirm_invoice" class="btn btn-sm btn-outline-success" title="Confirm Invoice & Deduct Stock">
+                                        <i class="bi bi-check2-circle"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <a href="{% url 'invoices:index' %}?view={{ inv.id }}" class="btn btn-sm btn-outline-secondary" title="View / Edit / Share">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'invoices:pdf' inv.id %}" class="btn btn-sm btn-outline-primary" title="Download PDF">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                </a>
+                                <a href="{{ inv.whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success" title="Share via WhatsApp">
+                                    <i class="bi bi-whatsapp"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">No saved invoices yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        <section class="document-preview cms-card p-4 p-md-5" data-document-preview aria-label="{{ document_label }} print preview">
+            <div class="d-flex justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4">
+                <div>
+                    <div class="document-kicker">{{ document_label }}</div>
+                    <h2 class="h3 fw-bold mb-1" data-preview-heading>{{ document_label }}</h2>
+                    <div class="small text-muted">Date: <span data-preview-date></span></div>
+                    <div class="small text-muted">
+                        {% if active_document %}
+                        Number: <strong data-preview-number data-saved-reference="true">{{ active_document.number }}</strong>
+                        {% elif document_label == "Invoice" %}
+                        Draft reference: <span data-preview-number></span>
+                        {% endif %}
+                    </div>
+                </div>
+                <i class="bi {{ document_icon }} document-preview-icon" aria-hidden="true"></i>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="h6 fw-bold mb-1" data-preview-shop>{{ request.user.owner_profile.shop_name }}</h3>
+                <div class="small text-muted" data-preview-address>{{ request.user.owner_profile.shop_address }}</div>
+                <div class="small text-muted">Phone: <span data-preview-phone>{{ request.user.profile.phone_number }}</span></div>
+                <div class="small text-muted">GSTIN: <span data-preview-gst-number>{{ request.user.owner_profile.gst_number }}</span></div>
+            </div>
+
+            <div class="document-customer-box mb-4">
+                <div class="small text-muted">Prepared for</div>
+                <div class="fw-bold" data-preview-customer>{{ active_document.customer_name|default:"Customer name" }}</div>
+            </div>
+
+            <div class="table-responsive document-preview-table">
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>Work description</th><th class="text-end">Qty</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody data-preview-items></tbody>
+                </table>
+            </div>
+
+            <div class="document-totals ms-auto" aria-live="polite" aria-atomic="true">
+                <div class="d-flex justify-content-between gap-4 py-1"><span>Subtotal</span><strong data-preview-subtotal>₹0.00</strong></div>
+                <div class="d-flex justify-content-between gap-4 py-1"><span>Discount</span><strong data-preview-discount>−₹0.00</strong></div>
+                <div class="d-flex justify-content-between gap-4 py-1"><span>GST (<span data-preview-gst-rate>0</span>%)</span><strong data-preview-gst>₹0.00</strong></div>
+                <div class="d-flex justify-content-between gap-4 border-top mt-2 pt-2 fs-5"><strong>Total</strong><strong data-preview-total>₹0.00</strong></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top" data-preview-notes-wrap hidden>
+                <div class="small text-muted fw-semibold">Notes</div>
+                <p class="mb-0 text-break" data-preview-notes></p>
+            </div>
+            <p class="small text-muted mt-5 mb-0">
+                {% if document_label == "Invoice" %}Thank you for your business.{% else %}Thank you for considering our workshop for your project.{% endif %}
+            </p>
+            {% if not active_document %}
+            <div class="document-draft-mark mt-4">UNSAVED PREVIEW</div>
+            {% endif %}
+
+            {% if document_label == "Invoice" %}
+            <div class="document-share-actions mt-4 pt-3 border-top">
+                {% if active_invoice %}
+                <a href="{% url 'invoices:pdf' active_invoice.id %}" class="btn btn-outline-primary btn-touch w-100 mb-2">
+                    <i class="bi bi-download"></i><span>Download Official PDF ({{ active_invoice.invoice_number }})</span>
+                </a>
+                {% endif %}
+                <button type="button" class="btn btn-success btn-touch w-100" data-share-invoice
+                        {% if active_invoice %}data-saved-pdf-url="{% url 'invoices:pdf' active_invoice.id %}" data-customer-phone="{{ active_document.customer_phone }}"{% endif %}>
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Share via WhatsApp</span>
+                </button>
+                <p class="small text-muted mt-2 mb-2">
+                    {% if active_invoice %}
+                    Shares saved invoice {{ active_invoice.invoice_number }} directly to the customer's WhatsApp or downloads the PDF to attach manually.
+                    {% else %}
+                    Save the invoice first to generate a permanent invoice number, or share the current preview.
+                    {% endif %}
+                </p>
+                <div class="small" data-share-status role="status" aria-live="polite" hidden></div>
+                <a class="small fw-semibold" data-whatsapp-fallback-link
+                   {% if whatsapp_share_url %}href="{{ whatsapp_share_url }}"{% else %}hidden{% endif %}
+                   target="_blank" rel="noopener noreferrer">
+                    Open WhatsApp with the prepared message
+                </a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>

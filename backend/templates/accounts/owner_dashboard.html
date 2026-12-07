@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Workshop Dashboard | {{ owner_profile.shop_name }}{% endblock %}
+{% block navbar_title %}Workshop Dashboard{% endblock %}
+
+{% block content %}
+{% url 'shop:index' as shop_url %}
+{% include "components/page_header.html" with title="Welcome, "|add:user_profile.full_name subtitle="Your workshop at a glance." action_url=shop_url action_label="Edit Shop Profile" action_icon="bi-pencil" %}
+
+<section class="cms-card p-4 p-md-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-auto">
+            <div class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-shop"></i></div>
+        </div>
+        <div class="col">
+            <div class="small text-muted text-uppercase fw-semibold">Your shop</div>
+            <h2 class="h4 fw-bold mb-1">{{ owner_profile.shop_name }}</h2>
+            <p class="text-muted mb-0">{{ owner_profile.shop_address|default:"Add your shop address in Shop Profile." }}</p>
+        </div>
+        <div class="col-12 col-md-auto">
+            <div class="small text-muted">Contact</div>
+            <div class="fw-semibold">{{ user_profile.phone_number }}</div>
+            <div class="small text-muted mt-2">GSTIN: {{ owner_profile.gst_number|default:"Not set" }}</div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        {% url 'customers:index' as cust_url %}
+        {% include "components/stat_card.html" with title="Customers" value=total_customers icon="bi-people" icon_bg="bg-primary-subtle text-primary" link_url=cust_url link_label="Manage customers" %}
+    </div>
+    <div class="col-6 col-xl-3">
+        {% url 'employees:index' as emp_url %}
+        {% include "components/stat_card.html" with title="Employees" value=total_employees icon="bi-person-badge" icon_bg="bg-success-subtle text-success" link_url=emp_url link_label="Manage team" %}
+    </div>
+    <div class="col-6 col-xl-3">
+        {% url 'sales:index' as quotes_url %}
+        {% include "components/stat_card.html" with title="Quotations" value=total_quotations icon="bi-file-earmark-text" icon_bg="bg-warning-subtle text-warning-emphasis" link_url=quotes_url link_label="Open quotations" %}
+    </div>
+    <div class="col-6 col-xl-3">
+        {% url 'invoices:index' as inv_url %}
+        {% include "components/stat_card.html" with title="Invoices" value=total_invoices icon="bi-receipt" icon_bg="bg-info-subtle text-info-emphasis" link_url=inv_url link_label="Open invoices" %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">Recent Quotations</h2>
+                <a href="{% url 'sales:index' %}" class="small fw-semibold text-decoration-none">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Number</th><th>Customer</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for q in recent_quotations %}
+                        <tr>
+                            <td><a href="{% url 'sales:index' %}?view={{ q.id }}" class="fw-semibold text-decoration-none">{{ q.quotation_number }}</a></td>
+                            <td>{{ q.customer.name }}</td>
+                            <td class="text-end">₹{{ q.total_amount }}</td>
+                            <td><span class="badge text-bg-secondary">{{ q.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No quotations created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">Recent Invoices</h2>
+                <a href="{% url 'invoices:index' %}" class="small fw-semibold text-decoration-none">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Number</th><th>Customer</th><th class="text-end">Amount</th><th>Payment</th></tr></thead>
+                    <tbody>
+                        {% for inv in recent_invoices %}
+                        <tr>
+                            <td><a href="{% url 'invoices:index' %}?view={{ inv.id }}" class="fw-semibold text-decoration-none">{{ inv.invoice_number }}</a></td>
+                            <td>{% if inv.customer %}{{ inv.customer.name }}{% elif inv.sale %}{{ inv.sale.customer.name }}{% else %}Customer{% endif %}</td>
+                            <td class="text-end">₹{{ inv.total_amount }}</td>
+                            <td><span class="badge text-bg-info">{{ inv.get_payment_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No invoices created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-3">
+    <div>
+        <h2 class="h5 fw-bold mb-0">Inventory &amp; Storage Summary</h2>
+        <p class="text-muted small mb-0">
+            Storage utilization: {{ inventory_overview.capacity_used }} / {{ inventory_overview.storage_capacity }}
+            ({{ inventory_overview.utilization_percentage }}% of {{ inventory_overview.capacity_measurement_label }})
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'inventory:stock_in' %}" class="btn btn-sm btn-cms-primary"><i class="bi bi-box-arrow-in-down"></i> Add Stock In</a>
+        <a href="{% url 'inventory:production' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-hammer"></i> Record Production</a>
+        <a href="{% url 'inventory:storage' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-boxes"></i> Open Storage</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        {% url 'inventory:storage' as storage_url %}
+        {% include "components/stat_card.html" with title="Available Inventory" value=inventory_overview.total_stock_quantity icon="bi-boxes" icon_bg="bg-primary-subtle text-primary" link_url=storage_url link_label="Open storage" %}
+    </div>
+    <div class="col-6 col-xl-3">
+        {% url 'inventory:raw_materials' as raw_url %}
+        {% with raw_val="₹"|add:inventory_overview.raw_material_value %}
+        {% include "components/stat_card.html" with title="Raw Material Value" value=raw_val icon="bi-layers" icon_bg="bg-warning-subtle text-warning-emphasis" link_url=raw_url link_label="Raw materials" %}
+        {% endwith %}
+    </div>
+    <div class="col-6 col-xl-3">
+        {% with fin_val="₹"|add:inventory_overview.finished_goods_value %}
+        {% include "components/stat_card.html" with title="Finished Goods Value" value=fin_val icon="bi-house-door" icon_bg="bg-success-subtle text-success" link_url=storage_url link_label="Finished stock" %}
+        {% endwith %}
+    </div>
+    <div class="col-6 col-xl-3">
+        {% url 'inventory:movements' as move_url %}
+        {% with alert_cnt=inventory_overview.low_stock_count|add:inventory_overview.out_of_stock_count %}
+        {% include "components/stat_card.html" with title="Low & Out-of-Stock Alerts" value=alert_cnt icon="bi-exclamation-triangle" icon_bg="bg-danger-subtle text-danger" link_url=move_url link_label="Stock register" %}
+        {% endwith %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h3 class="h6 fw-bold mb-0">Low-Stock &amp; Out-of-Stock Alerts</h3>
+                <a href="{% url 'inventory:storage' %}?stock_status=low_stock" class="small fw-semibold text-decoration-none">View alerts</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Product</th><th>Type</th><th class="text-end">Available</th><th class="text-end">Min</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for item in out_of_stock_alerts %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.product.name }}</td>
+                            <td class="small text-muted">{{ item.product.get_product_type_display }}</td>
+                            <td class="text-end">{{ item.quantity_on_hand }} {{ item.product.unit }}</td>
+                            <td class="text-end">{{ item.reorder_level }}</td>
+                            <td><span class="badge text-bg-danger">Out of Stock</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% for item in low_stock_alerts %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.product.name }}</td>
+                            <td class="small text-muted">{{ item.product.get_product_type_display }}</td>
+                            <td class="text-end">{{ item.quantity_on_hand }} {{ item.product.unit }}</td>
+                            <td class="text-end">{{ item.reorder_level }}</td>
+                            <td><span class="badge text-bg-warning">Low Stock</span></td>
+                        </tr>
+                        {% endfor %}
+                        {% if not out_of_stock_alerts and not low_stock_alerts %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">All inventory items are adequately stocked.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h3 class="h6 fw-bold mb-0">Recent Stock-In &amp; Stock-Out</h3>
+                <a href="{% url 'inventory:movements' %}" class="small fw-semibold text-decoration-none">Full ledger</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Code</th><th>Product</th><th>Direction</th><th class="text-end">Qty</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for m in recent_stock_in %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.movement_code }}</td>
+                            <td>{{ m.product.name }}</td>
+                            <td><span class="badge text-bg-success">IN</span></td>
+                            <td class="text-end">+{{ m.quantity_added }} {{ m.unit }}</td>
+                            <td class="small text-muted">{{ m.transaction_date|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% for m in recent_stock_out %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.movement_code }}</td>
+                            <td>{{ m.product.name }}</td>
+                            <td><span class="badge text-bg-danger">OUT</span></td>
+                            <td class="text-end">-{{ m.quantity_removed }} {{ m.unit }}</td>
+                            <td class="small text-muted">{{ m.transaction_date|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                        {% if not recent_stock_in and not recent_stock_out %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No stock movements recorded yet.</td></tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h3 class="h6 fw-bold mb-0">Recent Production</h3>
+                <a href="{% url 'inventory:production' %}" class="small fw-semibold text-decoration-none">Production page</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Batch #</th><th>Finished Product</th><th class="text-end">Qty Produced</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for prod in recent_productions %}
+                        <tr>
+                            <td class="fw-semibold">{{ prod.production_number }}</td>
+                            <td>{{ prod.finished_product.name }}</td>
+                            <td class="text-end">{{ prod.quantity_produced }} {{ prod.finished_product.unit }}</td>
+                            <td class="small text-muted">{{ prod.production_date|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No production runs recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="cms-card overflow-hidden h-100">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h3 class="h6 fw-bold mb-0">Recent Sales Stock Deductions</h3>
+                <a href="{% url 'inventory:movements' %}?type=sales" class="small fw-semibold text-decoration-none">Sales register</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover cms-table mb-0">
+                    <thead><tr><th>Invoice</th><th>Product</th><th class="text-end">Deducted</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for m in recent_sale_deductions %}
+                        <tr>
+                            <td class="fw-semibold">{{ m.reference_number|default:m.movement_code }}</td>
+                            <td>{{ m.product.name }}</td>
+                            <td class="text-end">-{{ m.quantity_removed }} {{ m.unit }}</td>
+                            <td class="small text-muted">{{ m.transaction_date|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No sales deductions recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

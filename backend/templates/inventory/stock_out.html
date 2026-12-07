@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Out | Carpenter Management System{% endblock %}
+{% block navbar_title %}Stock Out{% endblock %}
+
+{% block content %}
+{% url 'inventory:storage' as storage_url %}
+{% include "components/page_header.html" with title="Stock Out Management" subtitle="Record authorized stock reductions with full audit history." action_url=storage_url action_label="Back to Storage" action_icon="bi-arrow-left" %}
+
+<div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-7">
+        <form method="post" class="cms-card p-4" onsubmit="return confirm('Confirm Stock Out deduction?');">
+            {% csrf_token %}
+            <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+
+            <div class="mb-3">
+                <label class="form-label cms-form-label" for="so-search">Search &amp; Select Product *</label>
+                <input id="so-search" type="search" class="form-control mb-2" placeholder="Search by product name or SKU...">
+                <select id="so-product" name="product_id" class="form-select" required>
+                    <option value="">Choose a product</option>
+                    {% for p in products %}
+                    <option value="{{ p.id }}"
+                            data-unit="{{ p.unit }}"
+                            data-stock="{{ p.available_quantity }}"
+                            {% if preselected_product == p.id|stringformat:"s" %}selected{% endif %}>
+                        {{ p.name }} [{{ p.sku }}] — Available: {{ p.available_quantity }} {{ p.unit }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-6 col-md-4">
+                    <label class="form-label cms-form-label" for="so-available">Available Quantity</label>
+                    <input id="so-available" class="form-control bg-light" readonly value="0.00">
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label cms-form-label" for="so-qty">Quantity to Remove *</label>
+                    <input id="so-qty" name="quantity" type="number" min="0.01" step="0.01" class="form-control" required>
+                    <div class="small mt-1" id="so-projected"></div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label class="form-label cms-form-label" for="so-unit">Unit</label>
+                    <select id="so-unit" name="unit" class="form-select">
+                        {% for val, lbl in unit_choices %}
+                        <option value="{{ val }}">{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label cms-form-label" for="so-type">Stock-Out Reason *</label>
+                    <select id="so-type" name="movement_type" class="form-select" required>
+                        {% for val, lbl in stock_out_choices %}
+                        <option value="{{ val }}">{{ lbl }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label cms-form-label" for="so-date">Transaction Date *</label>
+                    <input id="so-date" name="transaction_date" type="date" value="{{ today_iso }}" class="form-control" required>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label cms-form-label" for="so-ref">Reference #</label>
+                    <input id="so-ref" name="reference_number" class="form-control">
+                </div>
+                <div class="col-12">
+                    <label class="form-label cms-form-label" for="so-reason">Details / Reason Summary</label>
+                    <input id="so-reason" name="reason" class="form-control" placeholder="e.g. Damaged during transport">
+                </div>
+                <div class="col-12">
+                    <label class="form-label cms-form-label" for="so-notes">Notes</label>
+                    <textarea id="so-notes" name="notes" rows="2" class="form-control"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-danger btn-touch mt-4">
+                <i class="bi bi-box-arrow-up"></i><span>Confirm Stock Out</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <section class="cms-card overflow-hidden">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">Recent Stock Out History</h2>
+                <a href="{% url 'inventory:movements' %}?type=stock_out" class="small fw-semibold text-decoration-none">Full register</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover cms-table mb-0">
+                    <thead><tr><th>Code</th><th>Product</th><th class="text-end">Removed</th><th class="text-end">Balance</th></tr></thead>
+                    <tbody>
+                        {% for m in recent_movements %}
+                        <tr>
+                            <td class="small fw-semibold">{{ m.movement_code }}</td>
+                            <td>
+                                {{ m.product.name }}
+                                <div class="small text-muted">{{ m.get_movement_type_display }} &bull; {{ m.transaction_date|date:"d M Y" }}</div>
+                            </td>
+                            <td class="text-end text-danger fw-semibold">-{{ m.quantity_removed }} {{ m.unit }}</td>
+                            <td class="text-end">{{ m.updated_balance }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No stock-out records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const select = document.getElementById("so-product");
+    const search = document.getElementById("so-search");
+    const availInput = document.getElementById("so-available");
+    const unitSelect = document.getElementById("so-unit");
+    const qtyInput = document.getElementById("so-qty");
+    const projectedEl = document.getElementById("so-projected");
+
+    const updateProjected = () => {
+        const opt = select.selectedOptions[0];
+        if (!opt || !opt.value) {
+            projectedEl.textContent = "";
+            return;
+        }
+        const avail = Number(opt.dataset.stock || 0);
+        const qty = Number(qtyInput.value || 0);
+        if (!qty) {
+            projectedEl.textContent = "";
+            return;
+        }
+        const rem = avail - qty;
+        if (rem < 0) {
+            projectedEl.className = "small mt-1 text-danger fw-semibold";
+            projectedEl.textContent = `Exceeds available stock by ${Math.abs(rem).toFixed(2)} ${opt.dataset.unit}`;
+        } else {
+            projectedEl.className = "small mt-1 text-muted";
+            projectedEl.textContent = `Remaining stock: ${rem.toFixed(2)} ${opt.dataset.unit}`;
+        }
+    };
+
+    const syncSelected = () => {
+        const opt = select.selectedOptions[0];
+        if (!opt || !opt.value) {
+            availInput.value = "0.00";
+            updateProjected();
+            return;
+        }
+        availInput.value = `${opt.dataset.stock} ${opt.dataset.unit}`;
+        unitSelect.value = opt.dataset.unit || "pcs";
+        qtyInput.max = opt.dataset.stock || "";
+        updateProjected();
+    };
+    select.addEventListener("change", syncSelected);
+    qtyInput.addEventListener("input", updateProjected);
+    syncSelected();
+
+    search.addEventListener("input", () => {
+        const q = search.value.trim().toLowerCase();
+        Array.from(select.options).forEach((opt) => {
+            if (!opt.value) return;
+            opt.hidden = q && !opt.textContent.toLowerCase().includes(q);
+        });
+    });
+});
+</script>
+{% endblock %}

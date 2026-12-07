@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Accounts Portal | Carpenter Management System{% endblock %}
+{% block navbar_title %}Welcome to Carpenter Shop{% endblock %}
+
+{% block content %}
+<div class="portal-wrapper">
+    {% include "components/page_header.html" with title="Choose Your Account Portal" subtitle="Select Shop Owner or Customer below to sign in or create an account." %}
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6">
+            <div class="cms-card portal-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon bg-warning-subtle text-warning-emphasis">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">Shop Owner</h2>
+                            <div class="small text-muted">Your shop profile and workshop tools</div>
+                        </div>
+                    </div>
+                    <p class="portal-description mb-4">
+                        Update your shop profile, prepare quotation and invoice drafts, and see which customer and team tools are ready to connect.
+                    </p>
+                </div>
+                <div class="d-grid d-sm-flex gap-2">
+                    {% url 'accounts:owner_login' as owner_login_url %}
+                    {% url 'accounts:owner_register' as owner_reg_url %}
+                    {% include "components/button.html" with label="Owner Login" url=owner_login_url icon="bi-box-arrow-in-right" variant="cms-primary" extra_class="flex-sm-fill" %}
+                    {% include "components/button.html" with label="Register Shop" url=owner_reg_url icon="bi-shop-window" variant="outline-dark" extra_class="flex-sm-fill" %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="cms-card portal-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="stat-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">Customer</h2>
+                            <div class="small text-muted">Your account and shared documents</div>
+                        </div>
+                    </div>
+                    <p class="portal-description mb-4">
+                        Sign in to see your saved contact details. Quotations and invoices will appear here after document sharing is connected.
+                    </p>
+                </div>
+                <div class="d-grid d-sm-flex gap-2">
+                    {% url 'accounts:customer_login' as cust_login_url %}
+                    {% url 'accounts:customer_register' as cust_reg_url %}
+                    {% include "components/button.html" with label="Customer Login" url=cust_login_url icon="bi-person-check" variant="cms-primary" extra_class="flex-sm-fill" %}
+                    {% include "components/button.html" with label="Register Customer" url=cust_reg_url icon="bi-person-plus" variant="outline-dark" extra_class="flex-sm-fill" %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cms-card p-3 p-sm-4 mt-4">
+        <div class="d-flex align-items-start gap-3">
+            <i class="bi bi-info-circle fs-5 mt-1" style="color: var(--cms-primary);"></i>
+            <div class="portal-description mb-0">
+                <strong class="text-dark">Not sure which option to pick?</strong>
+                Choose <strong>Shop Owner</strong> if you run the carpentry shop, or choose <strong>Customer</strong> to access your customer account.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+<header class="app-navbar sticky-top px-3 px-md-4 d-flex align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+        <button
+            class="btn btn-outline-secondary d-lg-none btn-touch"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#mobileSidebar"
+            aria-controls="mobileSidebar"
+            aria-label="Open menu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+        <div>
+            <span class="fw-semibold fs-6 d-block lh-sm">{% block navbar_title %}Carpenter Management System{% endblock %}</span>
+            <small class="text-muted d-none d-sm-inline">
+                {% if request.user.is_authenticated and request.user.profile.is_owner %}
+                    {{ request.user.owner_profile.shop_name }}
+                {% elif request.user.is_authenticated and request.user.profile.is_customer %}
+                    Customer Portal
+                {% else %}
+                    Simple carpentry shop &amp; customer portal
+                {% endif %}
+            </small>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+        <button id="pwaInstallBtn" type="button" class="btn btn-outline-dark btn-touch d-none" aria-label="Install Carpenter Management System" title="Install app">
+            <i class="bi bi-download"></i>
+            <span class="d-none d-md-inline">Install App</span>
+        </button>
+
+        {% if request.user.is_authenticated %}
+            {% if request.user.profile.is_owner %}
+            <a href="{% url 'shop:index' %}" class="btn btn-cms-primary btn-touch" aria-label="Shop Profile">
+                <i class="bi bi-shop"></i>
+                <span class="d-none d-sm-inline">Shop Profile</span>
+            </a>
+            {% endif %}
+
+            <a href="{% url 'accounts:profile' %}" class="btn btn-light border btn-touch" aria-label="Profile">
+                <i class="bi bi-person-circle fs-5"></i>
+                <span class="d-none d-md-inline">
+                    {{ request.user.profile.full_name|default:request.user.username }}
+                </span>
+            </a>
+
+            <form method="post" action="{% url 'accounts:logout' %}" class="d-none d-sm-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-touch" aria-label="Logout" title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="d-none d-md-inline">Logout</span>
+                </button>
+            </form>
+        {% else %}
+            <a href="{% url 'accounts:owner_login' %}" class="btn btn-cms-primary btn-touch" aria-label="Owner Login">
+                <i class="bi bi-shop"></i>
+                <span class="d-none d-sm-inline">Owner Login</span>
+            </a>
+            <a href="{% url 'accounts:customer_login' %}" class="btn btn-outline-secondary btn-touch" aria-label="Customer Login">
+                <i class="bi bi-person"></i>
+                <span class="d-none d-sm-inline">Customer Login</span>
+            </a>
+        {% endif %}
+    </div>
+</header>

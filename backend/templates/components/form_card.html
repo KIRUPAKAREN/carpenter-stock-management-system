@@ -1,0 +1,26 @@
+<div class="cms-card p-4">
+    {% if form_title %}
+    <h2 class="h5 fw-bold mb-3">{{ form_title }}</h2>
+    {% endif %}
+    <form method="{{ method|default:'post' }}" {% if enctype %}enctype="{{ enctype }}"{% endif %} novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% for field in form %}
+            {% include "components/form_field.html" with field=field %}
+        {% endfor %}
+
+        <div class="d-flex flex-wrap gap-2 pt-2">
+            {% include "components/button.html" with label=submit_label|default:"Save" btn_type="submit" icon="bi-check-lg" variant="cms-primary" %}
+            {% if cancel_url %}
+                {% include "components/button.html" with label="Cancel" url=cancel_url variant="outline-secondary" icon="bi-x-lg" %}
+            {% endif %}
+        </div>
+    </form>
+</div>

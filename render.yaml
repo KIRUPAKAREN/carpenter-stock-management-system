@@ -1,0 +1,48 @@
+databases:
+  - name: carpenter-shop-db
+    databaseName: carpenter_shop_db
+    user: carpenter_user
+    plan: free
+
+services:
+  - type: web
+    name: carpenter-stock-management
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: bash build.sh
+    startCommand: gunicorn carpenter_stock_management.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.6
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DJANGO_SECURE_PROXY_SSL_HEADER
+        value: "True"
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_NAME
+        fromDatabase:
+          name: carpenter-shop-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: carpenter-shop-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: carpenter-shop-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: carpenter-shop-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: carpenter-shop-db
+          property: port

@@ -1,0 +1,167 @@
+{% with current_path=request.path %}
+{% if request.user.is_authenticated %}
+    {% if request.user.profile.is_owner %}
+    <div class="sidebar-section-label">Workshop</div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/owner/dashboard/' in current_path or current_path == '/' %}active{% endif %}" href="{% url 'accounts:owner_dashboard' %}">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/sales/' in current_path %}active{% endif %}" href="{% url 'sales:index' %}">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Quotations</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/invoices/' in current_path %}active{% endif %}" href="{% url 'invoices:index' %}">
+                <i class="bi bi-receipt"></i>
+                <span>Invoices</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-section-label">Inventory &amp; Storage</div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if current_path == '/inventory/' %}active{% endif %}" href="{% url 'inventory:storage' %}">
+                <i class="bi bi-box-seam"></i>
+                <span>Storage / Inventory</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/inventory/stock-in/' in current_path %}active{% endif %}" href="{% url 'inventory:stock_in' %}">
+                <i class="bi bi-box-arrow-in-down"></i>
+                <span>Stock In</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/inventory/stock-out/' in current_path %}active{% endif %}" href="{% url 'inventory:stock_out' %}">
+                <i class="bi bi-box-arrow-up"></i>
+                <span>Stock Out</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/inventory/raw-materials/' in current_path %}active{% endif %}" href="{% url 'inventory:raw_materials' %}">
+                <i class="bi bi-tree"></i>
+                <span>Raw Materials</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/inventory/production/' in current_path %}active{% endif %}" href="{% url 'inventory:production' %}">
+                <i class="bi bi-hammer"></i>
+                <span>Production</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/inventory/movements/' in current_path %}active{% endif %}" href="{% url 'inventory:movements' %}">
+                <i class="bi bi-journal-text"></i>
+                <span>Stock Movement History</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-section-label">People &amp; Shop</div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if '/customers/' in current_path %}active{% endif %}" href="{% url 'customers:index' %}">
+                <i class="bi bi-people"></i>
+                <span>Customers</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/employees/' in current_path %}active{% endif %}" href="{% url 'employees:index' %}">
+                <i class="bi bi-person-badge"></i>
+                <span>Employees</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-section-label">Settings</div>
+    <ul class="nav flex-column sidebar-nav mb-3">
+        <li class="nav-item">
+            <a class="nav-link {% if '/shop/' in current_path %}active{% endif %}" href="{% url 'shop:index' %}">
+                <i class="bi bi-shop"></i>
+                <span>Shop Profile</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/profile/' in current_path %}active{% endif %}" href="{% url 'accounts:profile' %}">
+                <i class="bi bi-person-circle"></i>
+                <span>My Account</span>
+            </a>
+        </li>
+    </ul>
+    {% elif request.user.profile.is_customer %}
+    <div class="sidebar-section-label">Customer Portal</div>
+    <ul class="nav flex-column sidebar-nav mb-3">
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/customer/dashboard/' in current_path or current_path == '/' %}active{% endif %}" href="{% url 'accounts:customer_dashboard' %}">
+                <i class="bi bi-house-door"></i>
+                <span>My Dashboard</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/profile/' in current_path %}active{% endif %}" href="{% url 'accounts:profile' %}">
+                <i class="bi bi-person-circle"></i>
+                <span>My Profile</span>
+            </a>
+        </li>
+    </ul>
+    {% endif %}
+
+    <div class="px-3 mt-2 mb-3">
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light w-100 btn-touch">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+{% else %}
+    <div class="sidebar-section-label">Welcome</div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if current_path == '/accounts/' %}active{% endif %}" href="{% url 'accounts:index' %}">
+                <i class="bi bi-grid"></i>
+                <span>Account Portal</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-section-label">Shop Owner</div>
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/owner/login/' in current_path %}active{% endif %}" href="{% url 'accounts:owner_login' %}">
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span>Owner Login</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/owner/register/' in current_path %}active{% endif %}" href="{% url 'accounts:owner_register' %}">
+                <i class="bi bi-shop-window"></i>
+                <span>Owner Register</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="sidebar-section-label">Customer</div>
+    <ul class="nav flex-column sidebar-nav mb-3">
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/customer/login/' in current_path %}active{% endif %}" href="{% url 'accounts:customer_login' %}">
+                <i class="bi bi-person-check"></i>
+                <span>Customer Login</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/accounts/customer/register/' in current_path %}active{% endif %}" href="{% url 'accounts:customer_register' %}">
+                <i class="bi bi-person-plus"></i>
+                <span>Customer Register</span>
+            </a>
+        </li>
+    </ul>
+{% endif %}
+{% endwith %}
