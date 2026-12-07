@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Carpenter Shop{% endblock %}
+{% block body %}
+<div class="app-shell">
+  <aside class="app-sidebar d-none d-lg-flex">
+    <a href="/dashboard/" class="sidebar-brand">
+      <img src="/static/images/logo.svg" alt="Logo" width="34" height="34">
+      <span>Carpenter Shop</span>
+    </a>
+    <nav class="nav flex-column flex-grow-1 py-2 sidebar-nav">
+      <button class="nav-link active" data-view="overview"><i class="bi bi-speedometer2"></i><span>Overview</span></button>
+      <button class="nav-link" data-view="inventory"><i class="bi bi-box-seam"></i><span>Inventory</span></button>
+      <button class="nav-link" data-view="customers"><i class="bi bi-people"></i><span>Customers</span></button>
+      <button class="nav-link" data-view="vendors"><i class="bi bi-truck"></i><span>Vendors</span></button>
+      <button class="nav-link" data-view="quotations"><i class="bi bi-file-earmark-text"></i><span>Quotations</span></button>
+      <button class="nav-link" data-view="sales"><i class="bi bi-receipt"></i><span>Sales & invoices</span></button>
+      <button class="nav-link" data-view="purchases"><i class="bi bi-bag-check"></i><span>Purchases</span></button>
+      <button class="nav-link" data-view="employees"><i class="bi bi-person-badge"></i><span>Employees</span></button>
+      <a class="nav-link mt-auto mb-3" href="/logout/"><i class="bi bi-box-arrow-right"></i><span>Sign out</span></a>
+    </nav>
+  </aside>
+
+  <div class="offcanvas offcanvas-start offcanvas-sidebar d-lg-none" tabindex="-1" id="mobileSidebar">
+    <div class="offcanvas-header border-bottom border-secondary border-opacity-25">
+      <a href="/dashboard/" class="d-flex align-items-center gap-2 text-white text-decoration-none fw-bold"><img src="/static/images/logo.svg" width="32" height="32" alt="">Carpenter Shop</a>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <nav class="nav flex-column py-2 sidebar-nav offcanvas-body px-0">
+      <button class="nav-link active" data-view="overview"><i class="bi bi-speedometer2"></i><span>Overview</span></button>
+      <button class="nav-link" data-view="inventory"><i class="bi bi-box-seam"></i><span>Inventory</span></button>
+      <button class="nav-link" data-view="customers"><i class="bi bi-people"></i><span>Customers</span></button>
+      <button class="nav-link" data-view="vendors"><i class="bi bi-truck"></i><span>Vendors</span></button>
+      <button class="nav-link" data-view="quotations"><i class="bi bi-file-earmark-text"></i><span>Quotations</span></button>
+      <button class="nav-link" data-view="sales"><i class="bi bi-receipt"></i><span>Sales & invoices</span></button>
+      <button class="nav-link" data-view="purchases"><i class="bi bi-bag-check"></i><span>Purchases</span></button>
+      <button class="nav-link" data-view="employees"><i class="bi bi-person-badge"></i><span>Employees</span></button>
+    </nav>
+  </div>
+
+  <main class="app-main">
+    <header class="app-navbar d-flex align-items-center justify-content-between px-3 px-md-4">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary d-lg-none" id="menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar"><i class="bi bi-list"></i></button>
+        <h1 class="h5 fw-bold mb-0" id="page-title">Overview</h1>
+      </div>
+      <a class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex align-items-center gap-2" href="/logout/"><i class="bi bi-box-arrow-right"></i>Sign out</a>
+    </header>
+    <div class="app-content">
+      <div class="container-fluid px-0 px-md-2">
+        <section class="metrics row g-3">
+          <div class="col-6 col-xl-3"><div class="stat-card cms-card p-3"><span class="text-muted small">Customers</span><strong class="d-block h3 mb-0 mt-2" id="customer-count">-</strong></div></div>
+          <div class="col-6 col-xl-3"><div class="stat-card cms-card p-3"><span class="text-muted small">Products</span><strong class="d-block h3 mb-0 mt-2" id="product-count">-</strong></div></div>
+          <div class="col-6 col-xl-3"><div class="stat-card cms-card p-3"><span class="text-muted small">Low stock</span><strong class="d-block h3 mb-0 mt-2" id="low-stock-count">-</strong></div></div>
+          <div class="col-6 col-xl-3"><div class="stat-card cms-card p-3"><span class="text-muted small">Sales</span><strong class="d-block h3 mb-0 mt-2" id="sale-count">-</strong></div></div>
+        </section>
+        <section class="cms-card mt-4 overflow-hidden">
+          <div class="panel-head p-3 border-bottom d-flex justify-content-between align-items-center"><h2 class="h6 fw-bold mb-0" id="panel-title">Recent records</h2><span class="text-muted small" id="shop-name"></span></div>
+          <div id="module-form"></div>
+          <div class="table-wrap table-responsive"><table class="table table-hover cms-table mb-0"><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/dashboard.js"></script>{% endblock %}
